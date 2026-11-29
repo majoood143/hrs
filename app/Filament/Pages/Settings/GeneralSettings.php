@@ -925,7 +925,7 @@ class GeneralSettings extends Page implements HasForms
         }
 
         if (array_key_exists('pos_payment_methods', $state)) {
-            SiteSetting::set('pos_payment_methods', json_encode(array_values(array_intersect(StablePos::METHODS, (array) $state['pos_payment_methods']))), 'json', null, 'general_settings');
+            SiteSetting::set('pos_payment_methods', json_encode(array_values(array_intersect(StablePos::METHODS, (array) $state['pos_payment_methods']))), 'text', null, 'general_settings');
         }
 
         WhatsAppSettings::save($state['whatsapp'] ?? []);

@@ -205,7 +205,7 @@ class OwnerPosTest extends TestCase
     public function test_only_the_methods_the_stable_takes_are_accepted(): void
     {
         $this->stable->forceFill(['booking_settings' => ['pos_methods' => ['cash', 'wallet']]])->save();
-        $this->setting('pos_payment_methods', json_encode(['cash', 'card', 'link']), 'json');
+        $this->setting('pos_payment_methods', json_encode(['cash', 'card', 'link']), 'text');
         $token = $this->token();
 
         // the site no longer allows wallets: only cash is left for this stable
