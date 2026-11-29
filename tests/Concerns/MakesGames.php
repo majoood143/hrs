@@ -25,6 +25,7 @@ trait MakesGames
         (require database_path('migrations/2026_09_08_010100_create_stables_table.php'))->up();
         (require database_path('migrations/2026_11_29_000001_create_promo_codes_table.php'))->up();
         (require database_path('migrations/2026_11_29_000002_add_real_races_to_games.php'))->up();
+        (require database_path('migrations/2026_11_29_000003_add_riding_rules_to_game_campaigns.php'))->up();
 
         $this->opensAt = Carbon::parse('2027-03-01 06:00:00'); // 10:00 in Muscat
         $this->travelTo($this->opensAt->copy()->addHour());

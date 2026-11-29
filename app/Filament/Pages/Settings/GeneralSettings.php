@@ -14,6 +14,7 @@ use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -32,13 +33,18 @@ use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Cache;
 use WallaceMartinss\FilamentEvolution\Models\WhatsappInstance;
 
 class GeneralSettings extends Page implements HasForms
 {
     use HasPageShield;
     use InteractsWithForms;
+
+    /** The groups the "Load groups" button last read from Evolution: id => name */
+    private const WHATSAPP_GROUPS_CACHE = 'whatsapp.evolution-groups';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-cog-6-tooth';
 
@@ -765,6 +771,58 @@ class GeneralSettings extends Page implements HasForms
                             ->columns(2)
                             ->defaultItems(0)
                             ->addActionLabel(__('admin_whatsapp.fields.add_recipient'))
+                            ->reorderable(false),
+                    ]),
+
+                Section::make(__('admin_whatsapp.sections.groups'))
+                    ->description(__('admin_whatsapp.sections.groups_desc'))
+                    ->headerActions([
+                        Action::make('loadWhatsAppGroups')
+                            ->label(__('admin_whatsapp.actions.load_groups'))
+                            ->icon('heroicon-o-arrow-path')
+                            ->color('gray')
+                            ->action(function (): void {
+                                try {
+                                    $groups = app(WhatsAppNotifier::class)->fetchGroups();
+                                } catch (\Throwable $e) {
+                                    report($e);
+                                    Notification::make()->title(__('admin_whatsapp.notifications.groups_failed'))->body($e->getMessage())->danger()->persistent()->send();
+
+                                    return;
+                                }
+
+                                Cache::put(self::WHATSAPP_GROUPS_CACHE, $groups, now()->addDay());
+                                Notification::make()->title(__('admin_whatsapp.notifications.groups_loaded', ['count' => count($groups)]))->success()->send();
+                            }),
+                    ])
+                    ->schema([
+                        Repeater::make('whatsapp.groups')
+                            ->hiddenLabel()
+                            ->schema([
+                                Hidden::make('name'),
+                                Select::make('jid')
+                                    ->label(__('admin_whatsapp.fields.group'))
+                                    ->helperText(__('admin_whatsapp.fields.group_helper'))
+                                    ->placeholder(__('admin_whatsapp.fields.group_placeholder'))
+                                    // the saved groups, plus the list loaded by the button: Evolution is far too slow to ask on every page load
+                                    ->options(fn (Get $get): array => [
+                                        ...array_column(WhatsAppSettings::groupRows(), 'name', 'jid'),
+                                        ...(WhatsAppSettings::isGroup($get('jid')) ? [$get('jid') => $get('name') ?: $get('jid')] : []),
+                                        ...Cache::get(self::WHATSAPP_GROUPS_CACHE, []),
+                                    ])
+                                    ->searchable()
+                                    ->required()
+                                    ->live()
+                                    ->afterStateUpdated(fn (?string $state, Set $set) => $set('name', Cache::get(self::WHATSAPP_GROUPS_CACHE, [])[$state] ?? '')),
+                                CheckboxList::make('alerts')
+                                    ->label(__('admin_whatsapp.fields.group_alerts'))
+                                    ->options(collect(WhatsAppSettings::GROUP_ALERTS)->mapWithKeys(fn (string $type) => [$type => __('whatsapp.post_types.'.$type)])->all())
+                                    ->columns(2)
+                                    ->required(),
+                            ])
+                            ->itemLabel(fn (array $state): ?string => ($state['name'] ?? '') ?: ($state['jid'] ?? null))
+                            ->defaultItems(0)
+                            ->addActionLabel(__('admin_whatsapp.fields.add_group'))
                             ->reorderable(false),
                     ]),
 

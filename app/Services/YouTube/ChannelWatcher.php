@@ -167,13 +167,15 @@ class ChannelWatcher
         }
 
         $recipients = WhatsAppSettings::recipients();
+        $groups = WhatsAppSettings::groups(NewYouTubeVideoAlert::TYPE);
 
-        if ($recipients === []) {
+        if ($recipients === [] && $groups === []) {
             return 0;
         }
 
         try {
             $message = NewYouTubeVideoAlert::message($channel, $videos);
+            $public = NewYouTubeVideoAlert::message($channel, $videos, public: true);
         } catch (Throwable $e) {
             // the videos are in the inbox either way
             report($e);
@@ -183,6 +185,10 @@ class ChannelWatcher
 
         foreach ($recipients as $phone) {
             SendWhatsAppMessage::dispatch($phone, $message, 'new_'.NewYouTubeVideoAlert::TYPE);
+        }
+
+        foreach ($groups as $group) {
+            SendWhatsAppMessage::dispatch($group, $public, 'new_'.NewYouTubeVideoAlert::TYPE);
         }
 
         YouTubeChannelVideo::query()->whereKey($videos->modelKeys())->update(['notified_at' => now()]);

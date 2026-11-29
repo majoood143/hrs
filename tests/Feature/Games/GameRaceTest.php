@@ -51,6 +51,20 @@ class GameRaceTest extends TestCase
         $this->assertStringContainsString('/games/horse-racing/index.html?campaign=ramadan-race', $campaign->gameUrl());
     }
 
+    public function test_the_campaign_sends_its_riding_rules_and_a_fixed_horse_type_wins_over_the_game(): void
+    {
+        $this->getJson(route('games.config', $this->campaign()->slug))
+            ->assertJsonPath('campaign.rules', ['whip_strikes' => null, 'whip_gap' => null, 'whip_from_metres' => null, 'horse_style' => null]);
+
+        $campaign = $this->campaign(['slug' => 'no-whip', 'whip_strikes' => 0, 'whip_gap' => 2.5, 'whip_from_metres' => 400, 'horse_style' => 'finisher']);
+        $this->getJson(route('games.config', 'no-whip'))
+            ->assertJsonPath('campaign.rules', ['whip_strikes' => 0, 'whip_gap' => 2.5, 'whip_from_metres' => 400, 'horse_style' => 'finisher']);
+
+        // the game asks for its saved type (paceSetter); the campaign's is recorded
+        $this->race($this->player(), $campaign)->assertOk();
+        $this->assertSame('finisher', GameAttempt::query()->sole()->horse_style);
+    }
+
     public function test_drafts_answer_only_to_admins(): void
     {
         $this->campaign(['status' => 'draft']);

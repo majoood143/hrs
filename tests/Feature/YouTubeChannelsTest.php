@@ -494,6 +494,25 @@ class YouTubeChannelsTest extends TestCase
         });
     }
 
+    public function test_a_group_gets_the_new_videos_without_admin_links(): void
+    {
+        Queue::fake();
+        $this->alertsOn(['whatsapp.recipients' => [], 'whatsapp.groups' => [['name' => 'Fans', 'jid' => '120363000000000001@g.us', 'alerts' => ['youtube_video']]]]);
+        $this->fakeYouTube(self::feed([['vid00000003', 'Final race']]), ['vid00000003' => []]);
+
+        app(ChannelWatcher::class)->check($this->watchedChannel());
+
+        Queue::assertPushed(SendWhatsAppMessage::class, 1);
+        Queue::assertPushed(SendWhatsAppMessage::class, function (SendWhatsAppMessage $job) {
+            [$en, $ar] = explode(BilingualMessage::DIVIDER, $job->message);
+
+            return $job->to === '120363000000000001@g.us'
+                && str_contains($en, 'https://youtu.be/vid00000003')
+                && str_contains($ar, 'جديد على يوتيوب')
+                && ! str_contains($job->message, '/admin/');
+        });
+    }
+
     public function test_only_videos_that_can_play_here_are_added_and_unknown_ones_stay_hidden(): void
     {
         Queue::fake();

@@ -62,7 +62,7 @@ class RaceResultsWhatsApp extends Page implements HasTable
 
     public function autoStatus(): string
     {
-        $count = count(WhatsAppSettings::recipients());
+        $count = count(RaceResultAlerts::recipients());
 
         return match (true) {
             $count === 0 => __('admin_race_results.no_recipients'),
@@ -79,7 +79,7 @@ class RaceResultsWhatsApp extends Page implements HasTable
                 ->icon('heroicon-o-paper-airplane')
                 ->requiresConfirmation()
                 ->modalDescription(__('admin_race_results.send_all_confirm'))
-                ->disabled(fn () => WhatsAppSettings::recipients() === [])
+                ->disabled(fn () => RaceResultAlerts::recipients() === [])
                 ->action(fn () => $this->sendAll()),
             Action::make('settings')
                 ->label(__('admin_race_results.settings'))
@@ -259,6 +259,10 @@ class RaceResultsWhatsApp extends Page implements HasTable
 
                 return $phone ? [$phone => trim(($row['name'] ?? '') !== '' ? "{$row['name']} ({$phone})" : $phone)] : [];
             })
+            // union, not merge: merge renumbers the phone-number keys
+            ->union(collect(WhatsAppSettings::groupRows())
+                ->filter(fn (array $row) => in_array(RaceResultMessage::TYPE, $row['alerts'] ?? [], true))
+                ->mapWithKeys(fn (array $row) => [$row['jid'] => __('admin_whatsapp.fields.group_option', ['name' => $row['name'] ?: $row['jid']])]))
             ->all();
     }
 

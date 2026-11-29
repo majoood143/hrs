@@ -35,7 +35,8 @@ class AccountAuthController extends Controller
         }
 
         return view('site.account.login', [
-            'available' => $this->sms->canSend(),
+            // the code goes by WhatsApp first (issue()), so either channel is enough
+            'available' => $this->sms->canSend() || $this->otp->whatsappAvailable(),
             'seoTitle' => __('account.login_title'),
             'noindex' => true,
         ]);

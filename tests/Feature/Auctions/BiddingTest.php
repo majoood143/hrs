@@ -136,6 +136,21 @@ class BiddingTest extends TestCase
         $this->artisan('auctions:close-due')->assertSuccessful();
     }
 
+    public function test_moving_the_auctions_close_moves_only_the_lots_still_open(): void
+    {
+        $closed = $this->lot(['lot_number' => 1]);
+        $open = $this->lot(['lot_number' => 2]);
+        $this->travelTo($closed->ends_at);
+        app(CloseLot::class)($closed);
+        $closedAt = $closed->fresh()->ends_at;
+
+        $closed->auction->update(['ends_at' => $closed->auction->ends_at->copy()->addDays(5)]);
+
+        $this->assertTrue($closed->fresh()->ends_at->equalTo($closedAt));
+        $this->assertSame('unsold', $closed->fresh()->status);
+        $this->assertTrue($open->fresh()->ends_at->equalTo($closed->auction->fresh()->ends_at->copy()->addSeconds(120)));
+    }
+
     private function assertRefused(string $reason, callable $bid): void
     {
         try {

@@ -4,6 +4,7 @@ namespace App\Support\Games;
 
 use App\Models\SiteSetting;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
  * Recorded commentary for the horse racing game (admin → Games → Commentator sounds): one clip per
@@ -45,11 +46,18 @@ class CommentaryClips
         SiteSetting::set(self::SETTING, json_encode($clean), 'text', null, 'games');
     }
 
-    /** @return array<string, array<string, string>> moment => language => absolute URL (only the uploaded ones) */
+    /**
+     * Site-relative when the file is on this site: the game fetches them from the page's own origin, and APP_URL's
+     * host (a LAN IP in development, 127.0.0.1 vs localhost) would make them cross-origin or unreachable.
+     *
+     * @return array<string, array<string, string>> moment => language => URL (only the uploaded ones)
+     */
     public static function urls(): array
     {
+        $site = rtrim((string) config('app.url'), '/');
+
         return array_map(
-            fn (array $languages) => array_map(fn (string $path) => Storage::disk('public')->url($path), $languages),
+            fn (array $languages) => array_map(fn (string $path) => Str::replaceStart($site, '', Storage::disk('public')->url($path)), $languages),
             array_intersect_key(self::paths(), array_flip(self::MOMENTS)),
         );
     }

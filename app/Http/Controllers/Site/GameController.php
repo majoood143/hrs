@@ -179,6 +179,13 @@ class GameController extends Controller
             'prizes' => $campaign->prizes->map(fn ($prize) => ['rank' => $prize->rank, 'title' => $prize->title])->values()->all(),
             'races' => $campaign->races->map(fn (GameRace $race) => self::racePayload($race))->values()->all(),
             'place_points' => GameScore::PLACE_POINTS,
+            // null = the game's own rule (5 strikes, 1.1 s apart, anywhere; the player picks the horse type)
+            'rules' => [
+                'whip_strikes' => $campaign->whip_strikes,
+                'whip_gap' => $campaign->whip_gap,
+                'whip_from_metres' => $campaign->whip_from_metres,
+                'horse_style' => $campaign->horse_style,
+            ],
         ];
     }
 

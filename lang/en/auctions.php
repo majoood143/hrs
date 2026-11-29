@@ -46,6 +46,7 @@ return [
         'already_reviewed' => 'This application was already reviewed.',
     ],
     'admin' => [
+        'alert_open' => 'Open',
         'application' => 'Seller application',
         'applications' => 'Seller applications',
         'in_auction' => ':auction, lot :number',

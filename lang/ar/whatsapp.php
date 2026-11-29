@@ -67,6 +67,24 @@ return [
 
     'stable_sales_report' => "📊 تقرير مبيعات :stable\n:period\nالحجوزات: :bookings\nما دفعه العملاء: :collected\nحصتك: :share\nكشف الحساب: :url",
 
+    'auction_application' => [
+        'heading' => '🐎 :site: بائع يريد عرض حصان في مزاد',
+        'horse' => 'الحصان: :name (:gender)',
+        'bloodline' => 'الأب :sire، الأم :dam',
+        'reserve' => 'أقل سعر يقبل به: :amount',
+        'seller' => 'البائع: :name، :phone',
+        'admin' => 'راجعه: :link',
+    ],
+
+    'auction_registration' => [
+        'heading' => '🔔 :site: مزايد بانتظار الموافقة',
+        'auction' => 'المزاد: :auction',
+        'bidder' => 'المزايد :number: :name، :phone',
+        'deposit_paid' => 'التأمين: مدفوع',
+        'no_deposit' => 'التأمين: غير مطلوب',
+        'admin' => 'اقبله أو ارفضه (تبويب المزايدون): :link',
+    ],
+
     'post_types' => [
         'transfer_post' => 'لوحة النقل',
         'horse_sale_post' => 'خيول للبيع',
@@ -79,6 +97,9 @@ return [
         'booking_ticket' => 'تذاكر الحجز للعملاء (PDF برمز QR لتسجيل الحضور)',
         'stable_sales_report' => 'تقارير المبيعات لملّاك الإسطبلات (تُضبط في كل إسطبل)',
         'refund_due' => 'الاستردادات المستحقة (إلغاء حجز مدفوع، أو دفع لطلب ملغى)',
+        'auction_messages' => 'رسائل المزادات للمزايدين والبائعين (القبول، المزايدة عليك، قرب الإغلاق، الفوز، استحقاق الفاتورة، النتائج)',
+        'auction_application' => 'طلبات البائعين الجديدة للمزادات',
+        'auction_registration' => 'مزايدون بانتظار الموافقة',
     ],
 
     'transfer_kinds' => [

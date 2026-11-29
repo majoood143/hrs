@@ -10,6 +10,7 @@ use App\Models\Customer;
 use App\Models\ServiceOrder;
 use App\Models\SiteSetting;
 use App\Services\Orders\PriceBreakdown;
+use App\Services\WhatsApp\AuctionAdminAlert;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -26,7 +27,7 @@ class Registration
             throw new AuctionBidException('registration_closed');
         }
 
-        return DB::transaction(function () use ($auction, $customer) {
+        $bidder = DB::transaction(function () use ($auction, $customer) {
             Customer::query()->whereKey($customer->getKey())->lockForUpdate()->first();
 
             $bidder = AuctionBidder::query()->firstOrNew(['auction_id' => $auction->id, 'customer_id' => $customer->id]);
@@ -54,6 +55,13 @@ class Registration
 
             return $bidder->refresh();
         });
+
+        // a first registration with nothing to pay now waits for an admin (one with a deposit: once it is paid)
+        if ($bidder->wasRecentlyCreated && $bidder->status === 'pending' && ! $this->payableDeposit($bidder)) {
+            AuctionAdminAlert::bidderWaiting($bidder);
+        }
+
+        return $bidder;
     }
 
     /** Its deposit order was paid: approve it when the auction says so (else it waits for an admin). */
@@ -61,9 +69,13 @@ class Registration
     {
         $bidder = AuctionBidder::query()->with('auction')->find($order->auction_bidder_id);
 
-        if ($bidder && $bidder->status === 'pending' && $bidder->auction->auto_approve && (int) $bidder->deposit_order_id === (int) $order->id) {
-            $bidder->update(['status' => 'approved', 'approved_at' => now()]);
+        if (! $bidder || $bidder->status !== 'pending' || (int) $bidder->deposit_order_id !== (int) $order->id) {
+            return;
         }
+
+        $bidder->auction->auto_approve
+            ? $bidder->update(['status' => 'approved', 'approved_at' => now()])
+            : AuctionAdminAlert::bidderWaiting($bidder);
     }
 
     /** A deposit is asked and this registration has no paid one, and no checkout still open. */

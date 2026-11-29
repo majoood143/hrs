@@ -62,7 +62,7 @@ class RaceResultAlerts
     /**
      * Send one race's results now.
      *
-     * @param  ?list<string>  $recipients  null = every admin number in the settings
+     * @param  ?list<string>  $recipients  null = every admin number and race-results group in the settings
      * @return ?int recipients the message went to; null when the race has no results yet
      *
      * @throws RacingUnavailableException
@@ -75,7 +75,7 @@ class RaceResultAlerts
             return null;
         }
 
-        $recipients ??= WhatsAppSettings::recipients();
+        $recipients ??= self::recipients();
 
         foreach ($recipients as $phone) {
             SendWhatsAppMessage::dispatch($phone, $built['message'], RaceResultMessage::TYPE);
@@ -98,6 +98,16 @@ class RaceResultAlerts
         return count($recipients);
     }
 
+    /**
+     * The admin numbers, then the groups that get race results (the message has no admin link).
+     *
+     * @return list<string>
+     */
+    public static function recipients(): array
+    {
+        return [...WhatsAppSettings::recipients(), ...WhatsAppSettings::groups(RaceResultMessage::TYPE)];
+    }
+
     /** Preview of what send() would send; null while the race has no results. */
     public function preview(int $raceId, ?string $videoUrl = null): ?string
     {
@@ -115,7 +125,7 @@ class RaceResultAlerts
     {
         $done = ['sent' => 0, 'waiting' => 0, 'videos' => 0];
         $today = self::today();
-        $recipients = WhatsAppSettings::recipients();
+        $recipients = self::recipients();
 
         if (! self::autoEnabled() || $recipients === [] || ! array_key_exists($today, $this->racing->raceDaysOfSeasonOf($today))) {
             return $done;

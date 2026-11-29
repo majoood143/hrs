@@ -41,6 +41,9 @@ class GameCampaign extends Model
             'risk_threshold' => 'integer',
             'leaderboard_public' => 'boolean',
             'leaderboard_size' => 'integer',
+            'whip_strikes' => 'integer',
+            'whip_gap' => 'float',
+            'whip_from_metres' => 'integer',
         ];
     }
 

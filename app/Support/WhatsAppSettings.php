@@ -6,13 +6,17 @@ use App\Models\SiteSetting;
 
 /**
  * The admin WhatsApp alerts, as set in General Settings → WhatsApp: a master switch, the
- * sending instance, the admin numbers to message, and which kinds of new post trigger one.
+ * sending instance, the admin numbers to message, which kinds of new post trigger one, and the
+ * WhatsApp groups that get the public ones (GROUP_ALERTS, each group its own choice).
  * The Evolution API URL and key are not here: the plugin reads them from .env (EVOLUTION_*).
  */
 final class WhatsAppSettings
 {
     /** Alert types that can be switched on/off one by one; all on until an admin says otherwise. */
-    public const ALERTS = ['transfer_post', 'horse_sale_post', 'tool_sale_post', 'farrier', 'jockey', 'stable_registration', 'youtube_video', 'race_result', 'booking_ticket', 'stable_sales_report', 'refund_due'];
+    public const ALERTS = ['transfer_post', 'horse_sale_post', 'tool_sale_post', 'farrier', 'jockey', 'stable_registration', 'youtube_video', 'race_result', 'booking_ticket', 'stable_sales_report', 'refund_due', 'auction_messages', 'auction_application', 'auction_registration'];
+
+    /** The alerts a WhatsApp group can get: public news only, sent without admin links. */
+    public const GROUP_ALERTS = ['transfer_post', 'horse_sale_post', 'tool_sale_post', 'farrier', 'jockey', 'youtube_video', 'race_result'];
 
     public static function enabled(): bool
     {
@@ -39,6 +43,26 @@ final class WhatsAppSettings
         $phones = array_map(fn (array $row) => PhoneNumber::normalize($row['phone'] ?? null), self::recipientRows());
 
         return array_values(array_unique(array_filter($phones)));
+    }
+
+    /** @return array<int, array{name: string, jid: string, alerts: list<string>}> as saved, for the settings form */
+    public static function groupRows(): array
+    {
+        return array_values(array_filter(self::json('whatsapp.groups'), fn ($row) => is_array($row) && self::isGroup($row['jid'] ?? null)));
+    }
+
+    /** @return list<string> the group ids (…@g.us) that get this alert type */
+    public static function groups(string $type): array
+    {
+        return array_values(array_unique(array_column(
+            array_filter(self::groupRows(), fn (array $row) => in_array($type, $row['alerts'] ?? [], true)),
+            'jid',
+        )));
+    }
+
+    public static function isGroup(?string $to): bool
+    {
+        return is_string($to) && preg_match('/^[0-9-]+@g\.us$/', $to) === 1;
     }
 
     /**
@@ -69,6 +93,7 @@ final class WhatsAppSettings
             'enabled' => self::enabled(),
             'instance_id' => self::instanceId(),
             'recipients' => self::recipientRows(),
+            'groups' => self::groupRows(),
             'alerts' => self::alerts(),
             'codes' => (int) self::codesEnabled(), // 1|0: the keys of the form's two-way choice
         ];
@@ -83,6 +108,17 @@ final class WhatsAppSettings
             ->values()
             ->all();
 
+        $groups = collect($state['groups'] ?? [])
+            ->map(fn ($row) => [
+                'name' => trim((string) ($row['name'] ?? '')),
+                'jid' => trim((string) ($row['jid'] ?? '')),
+                'alerts' => array_values(array_intersect(self::GROUP_ALERTS, (array) ($row['alerts'] ?? []))),
+            ])
+            ->filter(fn (array $row) => self::isGroup($row['jid']))
+            ->unique('jid')
+            ->values()
+            ->all();
+
         $alerts = collect(self::ALERTS)
             ->mapWithKeys(fn (string $type) => [$type => (bool) ($state['alerts'][$type] ?? false)])
             ->all();
@@ -90,6 +126,7 @@ final class WhatsAppSettings
         SiteSetting::set('whatsapp.enabled', (bool) ($state['enabled'] ?? false), 'boolean', null, 'whatsapp');
         SiteSetting::set('whatsapp.instance_id', (string) ($state['instance_id'] ?? ''), 'text', null, 'whatsapp');
         SiteSetting::set('whatsapp.recipients', json_encode($recipients, JSON_UNESCAPED_UNICODE), 'text', null, 'whatsapp');
+        SiteSetting::set('whatsapp.groups', json_encode($groups, JSON_UNESCAPED_UNICODE), 'text', null, 'whatsapp');
         SiteSetting::set('whatsapp.alerts', json_encode($alerts), 'text', null, 'whatsapp');
         SiteSetting::set('whatsapp.codes', (bool) ($state['codes'] ?? false), 'boolean', null, 'whatsapp');
     }

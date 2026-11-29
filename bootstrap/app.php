@@ -3,6 +3,7 @@
 use App\Http\Middleware\PreventRequestsDuringMaintenance;
 use App\Http\Middleware\SetApiLocale;
 use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\ThrottlePerRoute;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -36,6 +37,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Only the customer pages use the plain "auth" middleware (the admin panels have their own);
         // send a signed-out customer to the phone sign-in, and come back to the page they asked for.
         $middleware->redirectGuestsTo(fn ($request) => $request->is('account/*', 'bookings/*', 'play/*') ? route('account.login') : url('/admin/login'));
+
+        // each throttled route keeps its own counter (see ThrottlePerRoute)
+        $middleware->alias(['throttle' => ThrottlePerRoute::class]);
 
         $middleware->replace(
             BasePreventRequestsDuringMaintenance::class,

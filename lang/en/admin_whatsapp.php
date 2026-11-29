@@ -4,6 +4,8 @@ return [
     'tab' => 'WhatsApp',
 
     'sections' => [
+        'groups' => 'WhatsApp groups',
+        'groups_desc' => 'Public news can also go to WhatsApp groups: new posts once they are live, new YouTube videos and race results, without any admin link. The sending number must be in each group (and an admin of a group where only admins can post). Press "Load groups" to list its groups (it can take a minute), then pick a group and what it gets.',
         'alerts' => 'Admin alerts on WhatsApp',
         'alerts_desc' => 'Send a WhatsApp message to the admin numbers below whenever a visitor publishes a new post, with a link to the post. Messages are in English and Arabic.',
         'recipients' => 'Admin numbers',
@@ -14,6 +16,12 @@ return [
     ],
 
     'fields' => [
+        'group' => 'Group',
+        'group_helper' => 'The groups of the sending number, as last loaded.',
+        'group_placeholder' => 'Press "Load groups" first',
+        'group_alerts' => 'Send to this group',
+        'add_group' => 'Add group',
+        'group_option' => 'Group: :name',
         'enabled' => 'Send WhatsApp alerts',
         'instance' => 'Sending WhatsApp number (instance)',
         'instance_helper' => 'Connect a number under WhatsApp → Instances by scanning its QR code. Left empty, the first connected instance is used.',
@@ -35,11 +43,14 @@ return [
     ],
 
     'actions' => [
+        'load_groups' => 'Load groups',
         'test' => 'Send a test message',
         'test_desc' => 'Uses the saved settings: save your changes first.',
     ],
 
     'notifications' => [
+        'groups_loaded' => ':count groups loaded.',
+        'groups_failed' => 'The groups could not be loaded.',
         'bad_phone' => 'That phone number is not valid.',
         'test_sent' => 'Test message sent.',
         'test_failed' => 'The test message could not be sent.',

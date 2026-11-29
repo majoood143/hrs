@@ -81,7 +81,8 @@ class GameAttemptService
                 'game_campaign_id' => $campaign->id,
                 'customer_id' => $customer->id,
                 'status' => GameAttempt::STATUS_STARTED,
-                'horse_style' => in_array($horseStyle, RaceCatalog::HORSE_STYLES, true) ? $horseStyle : null,
+                // a campaign that fixes the horse type records it, whatever the game sent
+                'horse_style' => $campaign->horse_style ?: (in_array($horseStyle, RaceCatalog::HORSE_STYLES, true) ? $horseStyle : null),
                 'game_race_id' => $race?->id,
                 'horse_no' => $runner['no'] ?? null,
                 'horse_rating' => $runner['rating'] ?? null,

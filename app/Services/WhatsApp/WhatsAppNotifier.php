@@ -5,6 +5,7 @@ namespace App\Services\WhatsApp;
 use App\Models\NotificationLog;
 use App\Support\PhoneNumber;
 use App\Support\WhatsAppSettings;
+use Illuminate\Support\Facades\Http;
 use Throwable;
 use WallaceMartinss\FilamentEvolution\Enums\StatusConnectionEnum;
 use WallaceMartinss\FilamentEvolution\Models\WhatsappInstance;
@@ -34,12 +35,42 @@ class WhatsAppNotifier
             ?? WhatsappInstance::where('status', StatusConnectionEnum::OPEN)->first();
     }
 
+    /**
+     * The groups the sending number is in, as id (…@g.us) => name, straight from Evolution. Slow
+     * (a minute or more with many groups), so only the settings' "Load groups" button calls it.
+     *
+     * @return array<string, string>
+     */
+    public function fetchGroups(): array
+    {
+        $instance = $this->instance();
+
+        if ($instance === null || ! $this->client->isConfigured()) {
+            return [];
+        }
+
+        $groups = Http::baseUrl(rtrim((string) config('filament-evolution.api.base_url'), '/'))
+            ->timeout(120)
+            ->withHeaders(['apikey' => (string) config('filament-evolution.api.api_key')])
+            ->acceptJson()
+            ->get('group/fetchAllGroups/'.rawurlencode($instance->name), ['getParticipants' => 'false'])
+            ->throw()
+            ->json();
+
+        return collect(is_array($groups) ? $groups : [])
+            ->filter(fn ($group) => is_array($group) && WhatsAppSettings::isGroup($group['id'] ?? null))
+            ->mapWithKeys(fn (array $group) => [$group['id'] => trim((string) ($group['subject'] ?? '')) ?: $group['id']])
+            ->sort()
+            ->all();
+    }
+
     public function isConfigured(): bool
     {
         return $this->client->isConfigured();
     }
 
     /**
+     * @param  string  $to  a phone number, or a group id (…@g.us)
      * @param  string  $type  what the message is for (new_horse_sale_post, test, ...), for the log
      * @param  bool  $sensitive  keep the text out of the log (one-time codes)
      */
@@ -60,7 +91,7 @@ class WhatsAppNotifier
     /** @param  callable(WhatsappInstance, string): array  $call  the Evolution request */
     private function deliver(string $to, string $message, string $type, bool $sensitive, callable $call): NotificationLog
     {
-        $phone = PhoneNumber::normalize($to);
+        $phone = WhatsAppSettings::isGroup($to) ? $to : PhoneNumber::normalize($to);
         $instance = null;
         $response = null;
         $error = null;
@@ -102,7 +133,7 @@ class WhatsAppNotifier
             WhatsappMessage::create([
                 'instance_id' => $instance->id,
                 'message_id' => $response['key']['id'] ?? null,
-                'remote_jid' => $response['key']['remoteJid'] ?? $phone.'@s.whatsapp.net',
+                'remote_jid' => $response['key']['remoteJid'] ?? (WhatsAppSettings::isGroup($phone) ? $phone : $phone.'@s.whatsapp.net'),
                 'phone' => $phone,
                 'direction' => 'outgoing',
                 'type' => 'text',

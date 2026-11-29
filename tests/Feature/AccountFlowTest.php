@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Models\Customer;
 use App\Models\ServiceOrder;
+use App\Services\Auth\CustomerOtpService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -52,6 +53,26 @@ class AccountFlowTest extends TestCase
             ->assertOk()
             ->assertSee(__('account.sms_unavailable'))
             ->assertDontSee('name="phone"', false);
+    }
+
+    public function test_with_whatsapp_codes_on_and_no_sms_the_page_still_asks_for_a_phone(): void
+    {
+        $this->useSms('');
+        $this->partialMock(CustomerOtpService::class, fn ($mock) => $mock->shouldReceive('whatsappAvailable')->andReturn(true));
+
+        $this->get(route('account.login'))
+            ->assertOk()
+            ->assertDontSee(__('account.sms_unavailable'))
+            ->assertSee('name="phone"', false);
+    }
+
+    public function test_other_throttled_forms_never_use_up_the_sign_in_limit(): void
+    {
+        for ($i = 0; $i < 10; $i++) {
+            $this->post(route('account.verify.check'), ['code' => '000000']);
+        }
+
+        $this->post(route('account.send'), ['phone' => '9123 4567'])->assertRedirect(route('account.verify'));
     }
 
     public function test_asking_for_a_code_leads_to_the_code_page_and_sends_the_sms(): void

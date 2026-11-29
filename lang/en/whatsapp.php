@@ -67,6 +67,24 @@ return [
 
     'stable_sales_report' => "📊 Sales report for :stable\n:period\nBookings: :bookings\nCustomers paid: :collected\nYour share: :share\nStatement: :url",
 
+    'auction_application' => [
+        'heading' => '🐎 :site: a seller wants to put a horse in an auction',
+        'horse' => 'Horse: :name (:gender)',
+        'bloodline' => 'By :sire out of :dam',
+        'reserve' => 'Lowest price they would accept: :amount',
+        'seller' => 'Seller: :name, :phone',
+        'admin' => 'Review it: :link',
+    ],
+
+    'auction_registration' => [
+        'heading' => '🔔 :site: a bidder is waiting for approval',
+        'auction' => 'Auction: :auction',
+        'bidder' => 'Bidder :number: :name, :phone',
+        'deposit_paid' => 'Deposit: paid',
+        'no_deposit' => 'Deposit: none asked',
+        'admin' => 'Approve or reject (Bidders tab): :link',
+    ],
+
     'post_types' => [
         'transfer_post' => 'Transfer board',
         'horse_sale_post' => 'Horses for sale',
@@ -79,6 +97,9 @@ return [
         'booking_ticket' => 'Booking tickets to customers (PDF with the check-in QR code)',
         'stable_sales_report' => 'Sales reports to stable owners (set on each stable)',
         'refund_due' => 'Refunds due (a paid booking cancelled, or money in for a cancelled order)',
+        'auction_messages' => 'Auction messages to bidders and sellers (approved, outbid, closing soon, won, invoice due, results)',
+        'auction_application' => 'New seller applications for auctions',
+        'auction_registration' => 'Auction bidders waiting for approval',
     ],
 
     'transfer_kinds' => [

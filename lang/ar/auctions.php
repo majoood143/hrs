@@ -46,6 +46,7 @@ return [
         'already_reviewed' => 'تمت مراجعة هذا الطلب مسبقًا.',
     ],
     'admin' => [
+        'alert_open' => 'فتح',
         'application' => 'طلب بائع',
         'applications' => 'طلبات البائعين',
         'in_auction' => ':auction، رقم :number',

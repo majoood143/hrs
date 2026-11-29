@@ -8,6 +8,7 @@ use App\Models\AuctionApplication;
 use App\Models\AuctionLot;
 use App\Models\Customer;
 use App\Models\Stallion;
+use App\Services\WhatsApp\AuctionAdminAlert;
 use App\Support\ImageCompressor;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Http\UploadedFile;
@@ -84,7 +85,7 @@ class Applications
                 return $path;
             }, $documents);
 
-            return AuctionApplication::query()->create(collect($data)->except(['photos', 'documents', 'declare', 'videos'])->all() + [
+            $application = AuctionApplication::query()->create(collect($data)->except(['photos', 'documents', 'declare', 'videos'])->all() + [
                 'customer_id' => $customer->id,
                 'locale' => app()->getLocale(),
                 'videos' => array_values(array_filter($data['videos'] ?? [])),
@@ -99,6 +100,10 @@ class Applications
             }
             throw $e;
         }
+
+        AuctionAdminAlert::applicationReceived($application);
+
+        return $application;
     }
 
     /** Into a draft lot of the auction; the admin finishes the catalogue page (pedigree, prices, status) there. */

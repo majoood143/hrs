@@ -91,6 +91,10 @@ class GameCampaignResource extends Resource
                     TextInput::make('risk_threshold')->label($f('risk_threshold'))->helperText(__('games.admin.help.risk_threshold'))->placeholder('60')->integer()->minValue(1)->maxValue(100)->default(60)->required(),
                     TextInput::make('attempts_per_day')->label($f('attempts_per_day'))->helperText(__('games.admin.help.attempts_per_day'))->placeholder($p('attempts_per_day'))->integer()->minValue(1)->maxValue(100)->default(3),
                     TextInput::make('attempts_total')->label($f('attempts_total'))->helperText(__('games.admin.help.attempts_total'))->placeholder($p('attempts_total'))->integer()->minValue(1)->maxValue(1000),
+                    Select::make('horse_style')->label($f('horse_style_rule'))->helperText(__('games.admin.help.horse_style_rule'))->options(fn () => self::horseStyleOptions())->placeholder(__('games.admin.players_choice')),
+                    TextInput::make('whip_strikes')->label($f('whip_strikes'))->helperText(__('games.admin.help.whip_strikes'))->placeholder('5')->integer()->minValue(0)->maxValue(20),
+                    TextInput::make('whip_gap')->label($f('whip_gap'))->helperText(__('games.admin.help.whip_gap'))->placeholder('1.1')->numeric()->step(0.1)->minValue(1.1)->maxValue(10)->suffix(__('games.admin.seconds')),
+                    TextInput::make('whip_from_metres')->label($f('whip_from_metres'))->helperText(__('games.admin.help.whip_from_metres'))->placeholder($p('whip_from_metres'))->integer()->minValue(50)->maxValue(2000)->suffix(__('games.admin.metres')),
                 ]),
             Section::make(__('games.admin.sections.leaderboard'))
                 ->icon('heroicon-o-chart-bar')
@@ -180,6 +184,12 @@ class GameCampaignResource extends Resource
     public static function difficultyOptions(): array
     {
         return array_combine(RaceCatalog::DIFFICULTIES, array_map(fn ($d) => __('games.admin.difficulties.'.$d), RaceCatalog::DIFFICULTIES));
+    }
+
+    /** @return array<string, string> */
+    public static function horseStyleOptions(): array
+    {
+        return array_combine(RaceCatalog::HORSE_STYLES, array_map(fn ($s) => __('games.admin.horse_styles.'.$s), RaceCatalog::HORSE_STYLES));
     }
 
     private static function picture(string $name, string $label): FileUpload

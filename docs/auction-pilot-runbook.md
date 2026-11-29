@@ -27,7 +27,8 @@ php artisan optimize                   # config, routes AND events (the deposit 
 - [ ] The scheduler runs every minute (`* * * * * php artisan schedule:run`) and a queue worker runs: `auctions:close-due` and `auctions:remind-ending` (every minute), `auctions:invoices` (hourly), and every auction SMS/push are queued jobs.
 - [ ] `SMS Settings`: the real driver (`tamimah`), not `demo`. Send a test SMS.
 - [ ] `Payment Gateways`: the gateway(s) for the pilot ticked and **in live mode** with live keys; the demo gateway is never offered on a live site. "Bank transfer" is not a checkbox there (an admin records it on the invoice).
-- [ ] `Notification Texts → Auctions (SMS)`: read every text in both languages; the links must stay in them.
+- [ ] `Notification Texts → Auctions (SMS)`: read every text in both languages; the links must stay in them (the same texts go by WhatsApp and push).
+- [ ] `General Settings → WhatsApp`: WhatsApp on, the admin numbers set, and the switches "Auction messages to bidders and sellers", "New seller applications for auctions" and "Auction bidders waiting for approval" as wanted (all on by default). Bidders and sellers then get each message by SMS **and** WhatsApp: switch one off if that is too much.
 - [ ] Give the auction staff the `auction_manager` role (Users).
 
 App (`../hrs-mobile`), JS only:

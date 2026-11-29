@@ -7,7 +7,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
 /**
- * One WhatsApp text to one number, off the request. The notifier logs the outcome and never
+ * One WhatsApp text to one number or group (…@g.us), off the request. The notifier logs the outcome and never
  * throws, so there is nothing to retry (and a retry could send the same text twice).
  */
 class SendWhatsAppMessage implements ShouldQueue

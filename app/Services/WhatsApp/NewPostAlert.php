@@ -48,7 +48,8 @@ final class NewPostAlert
         return self::POSTS[$post::class]['resource']::getUrl('view', ['record' => $post], panel: 'admin');
     }
 
-    public static function message(Model $post): string
+    /** @param  bool  $public  for a WhatsApp group: no admin link (only live posts go to groups) */
+    public static function message(Model $post, bool $public = false): string
     {
         $type = self::typeOf($post);
         $pending = $post->getAttribute('status') === 'pending';
@@ -64,7 +65,7 @@ final class NewPostAlert
             __('whatsapp.new_post.contact', ['contact' => $post->contact_number]).($phone ? ' (wa.me/'.$phone.')' : ''),
             '',
             $publicUrl ? __('whatsapp.new_post.view', ['link' => $publicUrl]) : null,
-            __($pending ? 'whatsapp.new_post.approve' : 'whatsapp.new_post.admin', ['link' => $adminUrl]),
+            $public ? null : __($pending ? 'whatsapp.new_post.approve' : 'whatsapp.new_post.admin', ['link' => $adminUrl]),
         ], fn ($line) => $line !== null)));
     }
 

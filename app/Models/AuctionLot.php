@@ -59,10 +59,11 @@ class AuctionLot extends Model
 
     protected static function booted(): void
     {
-        // lot n closes (n - 1) gaps after the first; a lot with bids keeps its (maybe extended) time
+        // lot n closes (n - 1) gaps after the first; a lot with bids keeps its (maybe extended) time,
+        // and a closed (or withdrawn) one the time it closed at
         static::saving(function (AuctionLot $lot) {
             $auction = $lot->auction;
-            if ((int) $lot->bids_count === 0 && $auction?->ends_at) {
+            if ((int) $lot->bids_count === 0 && in_array($lot->status, ['draft', 'ready'], true) && $auction?->ends_at) {
                 $lot->ends_at = $auction->ends_at->copy()->addSeconds(max(0, $lot->lot_number - 1) * $auction->lot_gap_seconds);
             }
         });

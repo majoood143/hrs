@@ -207,6 +207,106 @@ class WhatsAppAdminAlertsTest extends TestCase
         $this->assertStringContainsString(route('jockeys.show', 4), $en);
     }
 
+    // ── WhatsApp groups ──────────────────────────────────────────────────────
+
+    private const GROUP = '120363418989202241@g.us';
+
+    private function groupsOn(array $alerts = ['horse_sale_post'], array $overrides = []): void
+    {
+        $this->alertsOn(array_merge(['whatsapp.groups' => [['name' => 'Horse lovers', 'jid' => self::GROUP, 'alerts' => $alerts]]], $overrides));
+    }
+
+    public function test_a_group_gets_the_post_without_the_admin_link(): void
+    {
+        Queue::fake();
+        $this->groupsOn();
+
+        PublicPostSubmitted::dispatch($this->horsePost());
+
+        Queue::assertPushed(SendWhatsAppMessage::class, 3);
+        Queue::assertPushed(SendWhatsAppMessage::class, function (SendWhatsAppMessage $job) {
+            if ($job->to !== self::GROUP) {
+                return false;
+            }
+            [$en, $ar] = explode(BilingualMessage::DIVIDER, $job->message);
+
+            return $job->type === 'new_horse_sale_post'
+                && str_contains($en, 'Desert Wind') && str_contains($ar, 'ريح الصحراء')
+                && str_contains($job->message, route('horses-for-sale.show', 7))
+                && ! str_contains($job->message, '/admin/');
+        });
+        // the admins still get theirs with the admin link
+        Queue::assertPushed(SendWhatsAppMessage::class, fn (SendWhatsAppMessage $job) => $job->to === '96891234567' && str_contains($job->message, '/admin/horse-sale-posts/7'));
+    }
+
+    public function test_a_group_gets_only_the_alerts_it_ticked_and_works_without_admin_numbers(): void
+    {
+        Queue::fake();
+        $this->groupsOn(['tool_sale_post'], ['whatsapp.recipients' => []]);
+
+        PublicPostSubmitted::dispatch($this->horsePost());
+        Queue::assertNothingPushed();
+
+        $this->groupsOn(['horse_sale_post'], ['whatsapp.recipients' => []]);
+        PublicPostSubmitted::dispatch($this->horsePost());
+        Queue::assertPushed(SendWhatsAppMessage::class, 1);
+        Queue::assertPushed(SendWhatsAppMessage::class, fn (SendWhatsAppMessage $job) => $job->to === self::GROUP);
+    }
+
+    public function test_a_post_waiting_for_approval_is_not_sent_to_groups(): void
+    {
+        Queue::fake();
+        $this->groupsOn();
+
+        PublicPostSubmitted::dispatch($this->horsePost()->forceFill(['status' => 'pending']));
+
+        Queue::assertPushed(SendWhatsAppMessage::class, 2);
+        Queue::assertNotPushed(SendWhatsAppMessage::class, fn (SendWhatsAppMessage $job) => $job->to === self::GROUP);
+    }
+
+    public function test_only_public_alerts_and_real_group_ids_are_saved(): void
+    {
+        $this->admin();
+        WhatsAppSettings::save([
+            'groups' => [
+                ['name' => 'Horse lovers', 'jid' => self::GROUP, 'alerts' => ['race_result', 'refund_due', 'stable_registration']],
+                ['name' => 'Not a group', 'jid' => '96891234567', 'alerts' => ['race_result']],
+            ],
+        ]);
+
+        SiteSetting::resetMemo();
+        $this->assertSame([['name' => 'Horse lovers', 'jid' => self::GROUP, 'alerts' => ['race_result']]], WhatsAppSettings::groupRows());
+        $this->assertSame([self::GROUP], WhatsAppSettings::groups('race_result'));
+        $this->assertSame([], WhatsAppSettings::groups('refund_due'));
+    }
+
+    public function test_a_group_id_reaches_evolution_unchanged(): void
+    {
+        $this->alertsOn();
+        WhatsappInstance::create(['name' => 'online', 'number' => '96890000002', 'status' => 'open']);
+        Http::fake(['evo.test/*' => Http::response(['key' => ['id' => 'MSG-G']], 201)]);
+
+        $log = app(WhatsAppNotifier::class)->send(self::GROUP, 'Hello group', 'test');
+
+        Http::assertSent(fn (Request $request) => $request['number'] === self::GROUP && $request['text'] === 'Hello group');
+        $this->assertSame('sent', $log->status);
+        $this->assertSame(self::GROUP, $log->recipient);
+        $this->assertSame(self::GROUP, WhatsappMessage::first()->remote_jid);
+    }
+
+    public function test_the_groups_are_read_from_evolution(): void
+    {
+        $this->alertsOn();
+        WhatsappInstance::create(['name' => 'online', 'number' => '96890000002', 'status' => 'open']);
+        Http::fake(['evo.test/group/fetchAllGroups/online*' => Http::response([
+            ['id' => self::GROUP, 'subject' => 'Horse lovers'],
+            ['id' => 'not-a-group', 'subject' => 'Junk'],
+        ])]);
+
+        $this->assertSame([self::GROUP => 'Horse lovers'], app(WhatsAppNotifier::class)->fetchGroups());
+        Http::assertSent(fn (Request $request) => $request['getParticipants'] === 'false' && $request->header('apikey') === ['test-key']);
+    }
+
     // ── Sending through Evolution API ────────────────────────────────────────
 
     public function test_it_sends_through_the_chosen_instance_without_the_plugins_brazilian_prefix(): void
@@ -398,6 +498,7 @@ class WhatsAppAdminAlertsTest extends TestCase
                 'whatsapp.instance_id' => $instance->id,
                 'whatsapp.recipients' => [['name' => 'Majid', 'phone' => '9123 4567']],
                 'whatsapp.alerts.tool_sale_post' => false,
+                'whatsapp.groups' => [['name' => 'Horse lovers', 'jid' => self::GROUP, 'alerts' => ['race_result']]],
                 'whatsapp.codes' => 0,
             ])
             ->call('save')
@@ -410,6 +511,7 @@ class WhatsAppAdminAlertsTest extends TestCase
         $this->assertSame(['96891234567'], WhatsAppSettings::recipients());
         $this->assertFalse(WhatsAppSettings::alertEnabled('tool_sale_post'));
         $this->assertTrue(WhatsAppSettings::alertEnabled('horse_sale_post'));
+        $this->assertSame([self::GROUP], WhatsAppSettings::groups('race_result'));
     }
 
     public function test_a_number_that_is_too_short_is_refused(): void

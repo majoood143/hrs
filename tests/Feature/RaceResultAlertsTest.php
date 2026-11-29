@@ -173,6 +173,21 @@ class RaceResultAlertsTest extends TestCase
         Queue::assertPushed(SendWhatsAppMessage::class, 6);
     }
 
+    public function test_the_results_also_go_to_the_groups_that_get_them(): void
+    {
+        Queue::fake();
+        $this->settings(['whatsapp.groups' => [
+            ['name' => 'Racing fans', 'jid' => '120363000000000001@g.us', 'alerts' => ['race_result']],
+            ['name' => 'Sellers', 'jid' => '120363000000000002@g.us', 'alerts' => ['horse_sale_post']],
+        ]]);
+
+        $this->assertSame(['sent' => 1, 'waiting' => 1, 'videos' => 0], app(RaceResultAlerts::class)->checkToday());
+
+        Queue::assertPushed(SendWhatsAppMessage::class, 3);
+        Queue::assertPushed(SendWhatsAppMessage::class, fn (SendWhatsAppMessage $job) => $job->to === '120363000000000001@g.us' && $job->type === 'race_result');
+        $this->assertSame(3, RaceResultAlert::firstWhere('race_id', 9178)->recipients);
+    }
+
     public function test_nothing_is_sent_automatically_with_the_alert_off_or_on_other_days(): void
     {
         Queue::fake();

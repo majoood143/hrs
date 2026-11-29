@@ -12,8 +12,11 @@ use App\Models\MobileDevice;
 use App\Models\SiteSetting;
 use App\Services\Push\ExpoPush;
 use App\Services\Sms\SmsManager;
+use App\Services\WhatsApp\BilingualMessage;
+use App\Services\WhatsApp\WhatsAppNotifier;
 use App\Support\Locale;
 use App\Support\NotificationText;
+use App\Support\WhatsAppSettings;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -21,7 +24,7 @@ use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
- * One auction message to one customer: an SMS, and a push to the phones they are signed in on in the
+ * One auction message to one customer: an SMS, a WhatsApp (when that alert is on), and a push to the phones they are signed in on in the
  * app (tapping it opens the lot, the auction or My auctions). Written in their language when it is
  * sent (texts: admin → Notification Texts, `notifications.sms.auction_*`). Never throws: a message
  * must not break a bid.
@@ -52,6 +55,9 @@ class SendAuctionMessage implements ShouldQueue
 
     public const SELLER_PAID = 'seller_paid';
 
+    /** The General Settings → WhatsApp switch for these messages (WhatsAppSettings::ALERTS). */
+    public const WHATSAPP_ALERT = 'auction_messages';
+
     private const TO_SELLER = [self::SELLER_SOLD, self::SELLER_UNSOLD, self::SELLER_PAID];
 
     public int $tries = 1;
@@ -59,19 +65,38 @@ class SendAuctionMessage implements ShouldQueue
     /** @param  int  $id  the bidder (approved, outbid, won, invoice_due), the watch (ending), the application (application_*) or the lot (seller_*) */
     public function __construct(public readonly string $type, public readonly int $id, public readonly ?int $lotId = null) {}
 
-    public function handle(SmsManager $sms, ?ExpoPush $push = null): void
+    public function handle(SmsManager $sms, ?ExpoPush $push = null, ?WhatsAppNotifier $whatsApp = null): void
     {
         try {
             [$customer, $locale] = $this->recipient();
-            if (! $customer) {
-                return;
-            }
+        } catch (Throwable $e) {
+            Log::error('Could not send an auction message', ['type' => $this->type, 'id' => $this->id, 'error' => $e->getMessage()]);
 
+            return;
+        }
+        if (! $customer) {
+            return;
+        }
+
+        // each channel on its own: one that fails must not drop the others
+        $this->attempt('sms', function () use ($sms, $customer, $locale) {
             if ($customer->phone && $sms->canSend()) {
-                $text = Locale::within($locale, fn () => NotificationText::get('sms.auction_'.$this->type, $this->replacements(), $locale));
-                $sms->send($customer->phone, $text, 'auction_'.$this->type);
+                $sms->send($customer->phone, Locale::within($locale, fn () => NotificationText::get('sms.auction_'.$this->type, $this->replacements(), $locale)), 'auction_'.$this->type);
             }
+        });
 
+        // English then Arabic in one message, like every WhatsApp (General Settings → WhatsApp → alerts)
+        $this->attempt('whatsapp', function () use ($whatsApp, $customer) {
+            if ($customer->phone && WhatsAppSettings::enabled() && WhatsAppSettings::alertEnabled(self::WHATSAPP_ALERT)) {
+                ($whatsApp ?? app(WhatsAppNotifier::class))->send(
+                    $customer->phone,
+                    BilingualMessage::make(fn () => NotificationText::get('sms.auction_'.$this->type, $this->replacements())),
+                    'auction_'.$this->type,
+                );
+            }
+        });
+
+        $this->attempt('push', function () use ($push, $customer) {
             $devices = MobileDevice::query()->customerSignedIn($customer->id)->get();
             if ($devices->isNotEmpty()) {
                 ($push ?? app(ExpoPush::class))->send($devices, fn () => [
@@ -79,8 +104,15 @@ class SendAuctionMessage implements ShouldQueue
                     'body' => NotificationText::get('sms.auction_'.$this->type, $this->replacements()),
                 ], ['path' => $this->appPath()]);
             }
+        });
+    }
+
+    private function attempt(string $channel, callable $send): void
+    {
+        try {
+            $send();
         } catch (Throwable $e) {
-            Log::error('Could not send an auction message', ['type' => $this->type, 'id' => $this->id, 'error' => $e->getMessage()]);
+            Log::error('Could not send an auction message', ['channel' => $channel, 'type' => $this->type, 'id' => $this->id, 'error' => $e->getMessage()]);
         }
     }
 

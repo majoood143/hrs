@@ -58,7 +58,7 @@ class GameSoundsTest extends TestCase
         $clips = $this->getJson('/game-sounds')->assertOk()->json('clips');
         $this->assertSame(['off', 'playerWins'], array_keys($clips));
         $this->assertSame(['ar'], array_keys($clips['off']));
-        $this->assertStringContainsString('games/commentary/', $clips['playerWins']['en']);
+        $this->assertStringStartsWith('/storage/games/commentary/', $clips['playerWins']['en']);
         Storage::disk('public')->assertExists(CommentaryClips::paths()['off']['ar']);
 
         // a text file is refused

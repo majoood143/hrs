@@ -23,8 +23,11 @@ final class NewYouTubeVideoAlert
     /** Videos listed in one message; the rest are counted. */
     public const MAX_LISTED = 5;
 
-    /** @param  Collection<int, YouTubeChannelVideo>  $videos */
-    public static function message(YouTubeChannel $channel, Collection $videos): string
+    /**
+     * @param  Collection<int, YouTubeChannelVideo>  $videos
+     * @param  bool  $public  for a WhatsApp group: no admin links, only the public ones
+     */
+    public static function message(YouTubeChannel $channel, Collection $videos, bool $public = false): string
     {
         $listed = $videos->take(self::MAX_LISTED);
         $more = $videos->count() - $listed->count();
@@ -33,14 +36,14 @@ final class NewYouTubeVideoAlert
         return BilingualMessage::make(fn () => implode("\n", array_filter([
             __('whatsapp.youtube.heading', ['channel' => $channel->title]),
             '',
-            ...$listed->flatMap(fn (YouTubeChannelVideo $video) => [...self::lines($video), ''])->all(),
+            ...$listed->flatMap(fn (YouTubeChannelVideo $video) => [...self::lines($video, $public), ''])->all(),
             $more > 0 ? __('whatsapp.youtube.more', ['count' => $more]) : null,
-            $videos->contains('status', YouTubeChannelVideo::STATUS_NEW) ? __('whatsapp.youtube.inbox', ['link' => $inbox]) : null,
+            ! $public && $videos->contains('status', YouTubeChannelVideo::STATUS_NEW) ? __('whatsapp.youtube.inbox', ['link' => $inbox]) : null,
         ], fn ($line) => $line !== null)));
     }
 
     /** @return list<string> */
-    private static function lines(YouTubeChannelVideo $video): array
+    private static function lines(YouTubeChannelVideo $video, bool $public): array
     {
         $timezone = (string) config('stable_bookings.timezone', 'Asia/Muscat');
 
@@ -58,12 +61,12 @@ final class NewYouTubeVideoAlert
             $kind,
             $video->embeddable === false ? __('whatsapp.youtube.not_embeddable') : null,
             '🔗 https://youtu.be/'.$video->youtube_id,
-            ...self::libraryLines($video),
+            ...self::libraryLines($video, $public),
         ]));
     }
 
     /** @return list<string> */
-    private static function libraryLines(YouTubeChannelVideo $video): array
+    private static function libraryLines(YouTubeChannelVideo $video, bool $public): array
     {
         $library = $video->status === YouTubeChannelVideo::STATUS_ADDED ? $video->libraryVideo : null;
 
@@ -72,6 +75,10 @@ final class NewYouTubeVideoAlert
         }
 
         $edit = VideoResource::getUrl('edit', ['record' => $library], panel: 'admin');
+
+        if ($public) {
+            return $library->is_active ? [__('whatsapp.youtube.public', ['link' => route('video-library.show', $library->slug)])] : [];
+        }
 
         // a hidden video's public page is a 404
         return $library->is_active
