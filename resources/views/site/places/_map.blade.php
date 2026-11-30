@@ -29,6 +29,7 @@
          data-attribution="{{ config('maps.attribution') }}"
          data-view-label="{{ $viewLabel }}"
          data-here-label="{{ __('places.you_are_here') }}"
+         @if($fullscreen) data-fullscreen @endif
          @class([
              'z-0 w-full',
              'h-[100dvh]' => $fullscreen,
@@ -39,7 +40,7 @@
         <p @class([
             'text-center text-sm text-warm-900/60',
             'mt-3' => ! $fullscreen,
-            'absolute inset-x-4 bottom-6 z-[500] mx-auto w-fit rounded-full bg-white/95 px-4 py-1.5 shadow' => $fullscreen,
+            'absolute inset-x-4 top-12 z-[500] mx-auto w-fit rounded-full bg-white/95 px-4 py-1.5 shadow' => $fullscreen,
         ])>{{ trans_choice('places.no_location', $unlocated, ['count' => $unlocated]) }}</p>
     @endif
 </div>

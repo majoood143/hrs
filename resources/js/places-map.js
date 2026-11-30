@@ -35,7 +35,11 @@ export function placesMap(root) {
     L.control.zoom({ position: rtl ? 'topleft' : 'topright' }).addTo(map);
     // Leaflet's prefix is a Ukrainian flag + "Leaflet": the tiles' own credit is what their licence asks for
     map.attributionControl.setPrefix(false);
-    map.attributionControl.setPosition(rtl ? 'bottomleft' : 'bottomright');
+    // the app draws its tab bar over the bottom of a full-screen map: there the credit goes to the
+    // top, on the side the zoom buttons leave free
+    const fullscreen = root.dataset.fullscreen !== undefined;
+    const corner = fullscreen ? (rtl ? 'topright' : 'topleft') : (rtl ? 'bottomleft' : 'bottomright');
+    map.attributionControl.setPosition(corner);
     L.tileLayer(root.dataset.tiles, { attribution: root.dataset.attribution, maxZoom: 19 }).addTo(map);
 
     const points = places.map((place) => {
@@ -53,9 +57,23 @@ export function placesMap(root) {
         points.push(near);
     }
 
-    if (points.length) {
-        map.fitBounds(points, { padding: [40, 40], maxZoom: 13 });
-    } else {
-        map.setView(OMAN, 6);
-    }
+    const frame = () => {
+        if (points.length) {
+            map.fitBounds(points, { padding: [40, 40], maxZoom: 13 });
+        } else {
+            map.setView(OMAN, 6);
+        }
+    };
+    frame();
+
+    // the app's WebView can size the page after the map was made (Leaflet then loads tiles for the
+    // first, smaller box and frames the pins for it): measure again whenever the box changes, and
+    // frame the pins again until the person moves the map themselves
+    let moved = false;
+    map.on('dragstart', () => { moved = true; });
+    root.querySelector('.leaflet-control-zoom')?.addEventListener('click', () => { moved = true; });
+    new ResizeObserver(() => {
+        map.invalidateSize();
+        if (!moved) frame();
+    }).observe(root);
 }
