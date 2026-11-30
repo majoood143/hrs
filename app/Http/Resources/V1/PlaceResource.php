@@ -33,6 +33,8 @@ class PlaceResource extends JsonResource
         // stables / clinics / centers / shops: also the name of the place's translation file.
         $section = $place->getTable();
 
+        $distance = Distance::fields(Distance::fromRequest($request), $place->getAttribute('latitude'), $place->getAttribute('longitude'));
+
         return [
             'id' => (int) $place->getKey(),
             'slug' => (string) $place->getAttribute('slug'),
@@ -61,11 +63,26 @@ class PlaceResource extends JsonResource
              * @var string|null
              */
             'map_link' => $place->getAttribute('map_link'),
-            /** The map pin, when the place has one. @var float|null */
+            /**
+             * The map pin, when the place has one.
+             *
+             * @var float|null
+             */
             'latitude' => $place->getAttribute('latitude'),
             /** @var float|null */
             'longitude' => $place->getAttribute('longitude'),
-            ...Distance::fields(Distance::fromRequest($request), $place->getAttribute('latitude'), $place->getAttribute('longitude')),
+            /**
+             * Kilometres from `lat`/`lng` when the request has them and the place has a pin.
+             *
+             * @var float|null
+             */
+            'distance_km' => $distance['distance_km'],
+            /**
+             * The same, as text in the request's language ("4.2 km", "350 m").
+             *
+             * @var string|null
+             */
+            'distance' => $distance['distance'],
             /** @var string|null */
             'phone' => $place->getAttribute('phone'),
             /**

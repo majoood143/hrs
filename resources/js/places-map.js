@@ -9,10 +9,11 @@ import 'leaflet/dist/leaflet.css';
 
 const OMAN = [21.5, 57];
 
+// text and attribute values (src/href) alike: innerHTML alone leaves " as is
 function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text ?? '';
-    return div.innerHTML;
+    return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 function popup(place, viewLabel) {

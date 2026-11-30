@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\TransferPost;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 use Tests\Concerns\PreparesMobileApi;
 use Tests\Concerns\PreparesMobileApiDirectory;
 use Tests\Concerns\PreparesSiteLayout;
@@ -116,5 +117,27 @@ class DirectoryListingFiltersTest extends TestCase
         foreach (['view' => 'map', 'sort' => 'nearest', 'lat' => '23.588', 'lng' => '58.383'] as $name => $value) {
             $this->assertStringContainsString("name=\"{$name}\" value=\"{$value}\"", $form);
         }
+    }
+
+    public function test_the_map_says_when_places_are_left_off_and_skips_online_shops(): void
+    {
+        // more located places than the map draws: the note says how many are not shown
+        $rows = collect(range(1, 502))->map(fn (int $n) => [
+            'en_name' => "Clinic {$n}", 'ar_name' => "عيادة {$n}", 'slug' => "clinic-{$n}",
+            'latitude' => 23 + $n / 1000, 'longitude' => 58, 'is_active' => true,
+        ])->all();
+        foreach (array_chunk($rows, 200) as $chunk) {
+            DB::table('clinics')->insert($chunk);
+        }
+
+        $this->get(route('clinics.index', ['view' => 'map']))->assertOk()
+            ->assertSee(trans_choice('places.over_limit', 2, ['count' => 2, 'shown' => 500]));
+
+        // an online-only shop has no place to pin: it is not "missing" from the map
+        $this->row('shops', ['en_name' => 'Web Shop', 'ar_name' => 'متجر', 'slug' => 'web-shop', 'is_online' => true, 'is_active' => true]);
+        $this->row('shops', ['en_name' => 'Souq Shop', 'ar_name' => 'سوق', 'slug' => 'souq-shop', 'is_active' => true]);
+
+        $this->get(route('shops.index', ['view' => 'map']))->assertOk()
+            ->assertSee(trans_choice('places.no_location', 1, ['count' => 1]));
     }
 }

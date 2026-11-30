@@ -19,6 +19,8 @@ class BookingStableResource extends JsonResource
     {
         $stable = $this->resource;
 
+        $distance = Distance::fields(Distance::fromRequest($request), $stable->latitude, $stable->longitude);
+
         return [
             'slug' => (string) $stable->slug,
             'name' => (string) $stable->name,
@@ -30,8 +32,18 @@ class BookingStableResource extends JsonResource
             'address' => $stable->address,
             /** @var string|null */
             'map_link' => $stable->map_link,
-            /** How far from `lat`/`lng` on the search, when both sides are known. */
-            ...Distance::fields(Distance::fromRequest($request), $stable->latitude, $stable->longitude),
+            /**
+             * Kilometres from `lat`/`lng` when the request has them and the place has a pin.
+             *
+             * @var float|null
+             */
+            'distance_km' => $distance['distance_km'],
+            /**
+             * The same, as text in the request's language ("4.2 km", "350 m").
+             *
+             * @var string|null
+             */
+            'distance' => $distance['distance'],
             /** @var string|null */
             'phone' => $stable->phone,
         ];

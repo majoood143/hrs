@@ -14,6 +14,8 @@ class MapLink
 {
     private const SHORT_HOSTS = ['maps.app.goo.gl', 'goo.gl'];
 
+    private const BUDGET_SECONDS = 8;
+
     private const PAIR = '(-?\d{1,3}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)';
 
     /** @return array{float, float}|null [latitude, longitude] */
@@ -58,13 +60,18 @@ class MapLink
      */
     private static function follow(string $url): ?string
     {
+        // one budget for the whole chain: this runs inside a save, which must not hang on Google
+        $deadline = now()->addSeconds(self::BUDGET_SECONDS);
+
         try {
             for ($hop = 0; $hop < 5; $hop++) {
-                if (! self::onGoogle($url)) {
+                $left = (int) ceil(now()->diffInSeconds($deadline, false));
+
+                if (! self::onGoogle($url) || $left <= 0) {
                     return null;
                 }
 
-                $location = Http::timeout(5)->withoutRedirecting()->head($url)->header('Location');
+                $location = Http::timeout(min(5, $left))->withoutRedirecting()->head($url)->header('Location');
 
                 if ($location === '') {
                     break;

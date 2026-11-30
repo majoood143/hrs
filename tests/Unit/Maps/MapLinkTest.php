@@ -65,6 +65,22 @@ class MapLinkTest extends TestCase
         Http::assertNotSent(fn ($request) => str_contains($request->url(), '127.0.0.1'));
     }
 
+    public function test_a_slow_chain_of_redirects_gives_up_after_eight_seconds_in_all(): void
+    {
+        $this->travelTo(now());
+        $hops = 0;
+        // every answer takes 3 s and sends on to another Google page
+        Http::fake(function () use (&$hops) {
+            $hops++;
+            $this->travel(3)->seconds();
+
+            return Http::response('', 302, ['Location' => "https://www.google.com/hop{$hops}"]);
+        });
+
+        $this->assertNull(MapLink::coordinates('https://maps.app.goo.gl/slow'));
+        $this->assertSame(3, $hops);
+    }
+
     public function test_a_short_link_that_fails_gives_nothing(): void
     {
         Http::fake(fn () => throw new ConnectionException('timeout'));
