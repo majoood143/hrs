@@ -103,6 +103,7 @@ trait PreparesStableBookings
             '2026_11_14_000001_split_stables_address_by_language',
             '2026_11_14_000002_add_social_links_to_stables',
             '2026_11_14_000003_add_logo_to_stables',
+            '2026_11_30_000001_add_coordinates_to_places', // only the tables that exist here
             // the owners' phones: every booking looks for one to push to
             '2026_11_04_000001_create_mobile_devices_table',
             '2026_11_07_000001_add_enabled_to_mobile_devices',

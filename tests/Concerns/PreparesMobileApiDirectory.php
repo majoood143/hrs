@@ -72,6 +72,8 @@ trait PreparesMobileApiDirectory
                     $table->string('address')->nullable();
                 }
                 $table->string('map_link')->nullable();
+                $table->decimal('latitude', 10, 7)->nullable();
+                $table->decimal('longitude', 10, 7)->nullable();
                 $table->string('phone')->nullable();
                 $table->string('email')->nullable();
                 $table->string('website_url')->nullable();

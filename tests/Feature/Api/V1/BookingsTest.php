@@ -161,6 +161,26 @@ class BookingsTest extends TestCase
         $this->getJson('/api/v1/bookings/search?time=midnight')->assertUnprocessable();
     }
 
+    public function test_the_search_puts_the_nearest_stable_first(): void
+    {
+        // Desert Riders (far, 10:00) against a stable near Muscat with a later time the same day
+        $this->stable->forceFill(['latitude' => 17.0194, 'longitude' => 54.0897])->save();
+        $near = $this->makeStable(null, ['slug' => 'muscat-riders', 'en_name' => 'Muscat Riders', 'ar_name' => 'فرسان مسقط']);
+        $near->forceFill(['latitude' => 23.60, 'longitude' => 58.40])->save();
+        app(SlotGenerator::class)->sync($this->makeSchedule($this->makeOffering($near, ['max_riders' => 3]), [2], ['15:00', '16:00']));
+
+        $this->assertSame(['desert-riders', 'muscat-riders'], $this->getJson('/api/v1/bookings/search?date=2026-10-06')->json('results.*.stable.slug'));
+
+        $this->getJson('/api/v1/bookings/search?date=2026-10-06&lat=23.588&lng=58.383')
+            ->assertOk()
+            ->assertJsonPath('results.*.stable.slug', ['muscat-riders', 'desert-riders'])
+            ->assertJsonPath('results.0.stable.distance', '2.2 km')
+            ->assertJsonPath('results.0.offerings.0.slots.*.start_time', ['15:00', '16:00'])
+            ->assertJsonPath('results.1.stable.distance_km', 856.5);
+
+        $this->getJson('/api/v1/bookings/search?lat=23.5')->assertUnprocessable()->assertJsonValidationErrors('lng');
+    }
+
     public function test_a_service_lists_its_open_days_and_times(): void
     {
         $this->getJson("/api/v1/bookings/offerings/{$this->offering->id}")

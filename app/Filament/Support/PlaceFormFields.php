@@ -5,6 +5,7 @@ namespace App\Filament\Support;
 use App\Filament\RichEditor\TextDirectionPlugin;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\TextInput;
 
 /**
  * Form fields directory places (stables, shops…) share: the rich text descriptions and the public
@@ -18,6 +19,21 @@ final class PlaceFormFields
     public const MAX_PHOTO_KB = 10240;
 
     public const MAX_GALLERY_PHOTOS = 20;
+
+    /**
+     * The map pin, read from the map link on save; typed here only when the link cannot be read.
+     *
+     * @return array<int, TextInput>
+     */
+    public static function mapPin(): array
+    {
+        return collect(['latitude' => 90, 'longitude' => 180])->map(fn (int $max, string $field) => TextInput::make($field)
+            ->label(__("admin_directory.fields.{$field}"))
+            ->helperText(__('admin_directory.help.map_pin'))
+            ->numeric()
+            ->minValue(-$max)
+            ->maxValue($max))->values()->all();
+    }
 
     /**
      * `en_description` + `ar_description` as rich text (HTML), sanitized when shown through

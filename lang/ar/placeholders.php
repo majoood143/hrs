@@ -28,6 +28,8 @@ return [
         'en_address' => 'مثل: Way 1234, Al Mawaleh',
         'ar_address' => 'مثل: سكة 1234، الموالح',
         'map_link' => 'الصق رابط خرائط جوجل',
+        'latitude' => 'مثال: 23.5880',
+        'longitude' => 'مثال: 58.3829',
         'location' => 'مثل: header',
 
         // names and texts (fallbacks; models.* has the real examples)

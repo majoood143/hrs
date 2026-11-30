@@ -133,6 +133,7 @@ class ShopResource extends Resource
                                     ->maxLength(255)
                                     ->hidden(fn (Get $get) => $get('is_online'))
                                     ->columnSpanFull(),
+                                ...collect(PlaceFormFields::mapPin())->map(fn (TextInput $field) => $field->hidden(fn (Get $get) => $get('is_online')))->all(),
                                 Select::make('delivery_scope')
                                     ->label(__('admin_shop.fields.delivery_scope'))
                                     ->options(fn () => Shop::deliveryScopeOptions())

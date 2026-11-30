@@ -6,9 +6,13 @@
         'city_id' => $filters['city_id'],
         'type' => $filters['type'],
         'time' => $filters['time'],
+        // "Near me": the position stays while the day or filters change
+        'lat' => request()->query('lat'),
+        'lng' => request()->query('lng'),
     ], $changes), fn ($value) => $value !== null && $value !== '');
     $field = 'mt-1 w-full rounded-xl border border-warm-200 bg-white px-3 py-2.5 text-sm text-warm-900 focus:border-warm-500 focus:outline-none';
     $selectedDate = \Carbon\CarbonImmutable::parse($date)->locale(app()->getLocale());
+    $near = \App\Support\Maps\Distance::fromRequest(request());
 @endphp
 
 <x-layouts.site :seo-title="$seoTitle" :seo-description="$seoDescription ?? __('stable_bookings.search.intro')" :seo-image="$seoImage ?? null">
@@ -84,12 +88,23 @@
                 @if(count($types) > 1)
                     <input type="hidden" name="type" value="{{ $filters['type'] }}">
                 @endif
+                @if($near)
+                    <input type="hidden" name="lat" value="{{ $near[0] }}">
+                    <input type="hidden" name="lng" value="{{ $near[1] }}">
+                @endif
                 <button type="submit" class="btn-warm w-full justify-center">
                     <x-heroicon-o-magnifying-glass class="h-5 w-5" aria-hidden="true" />
                     {{ __('stable_bookings.search.button') }}
                 </button>
             </div>
         </form>
+
+        <div class="mt-6 flex justify-center">
+            <button type="button" data-near-me data-failed="{{ __('places.near_me_failed') }}"
+                    @class(['inline-flex items-center gap-1.5 !px-4 !py-1.5 text-sm', 'btn-warm' => $near, 'btn-warm-outline' => ! $near])>
+                <x-heroicon-o-map-pin class="h-4 w-4" aria-hidden="true" />{{ __('places.near_me') }}
+            </button>
+        </div>
 
         {{-- the next seven days, with how many times each has --}}
         <nav class="mt-6 flex gap-2 overflow-x-auto pb-2" aria-label="{{ __('stable_bookings.search.week') }}">
@@ -150,6 +165,9 @@
                                 <p class="mt-1 flex items-center gap-1 text-sm text-warm-700">
                                     <x-heroicon-o-map-pin class="h-4 w-4" aria-hidden="true" />
                                     {{ collect([$stable->city?->name, $stable->region?->name])->filter()->implode('، ') }}
+                                    @if($distance = \App\Support\Maps\Distance::fields($near, $stable->latitude, $stable->longitude)['distance'])
+                                        <span class="font-semibold">· {{ $distance }}</span>
+                                    @endif
                                 </p>
                             </div>
                         </div>

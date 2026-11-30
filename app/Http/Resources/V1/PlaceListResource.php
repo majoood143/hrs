@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\V1;
 
+use App\Support\Maps\Distance;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -28,6 +29,11 @@ class PlaceListResource extends JsonResource
             'country' => LookupResource::make($this->whenLoaded('country')),
             'city' => LookupResource::make($this->whenLoaded('city')),
             'services' => LookupResource::collection($this->whenLoaded('services')),
+            /** The map pin, when the place has one. @var float|null */
+            'latitude' => $place->getAttribute('latitude'),
+            /** @var float|null */
+            'longitude' => $place->getAttribute('longitude'),
+            ...Distance::fields(Distance::fromRequest($request), $place->getAttribute('latitude'), $place->getAttribute('longitude')),
             /** @var string|null */
             'cover_photo_url' => $place->getAttribute('cover_photo_url'),
             /** Shops only: sells online. */

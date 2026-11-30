@@ -81,4 +81,33 @@ class DirectoryListingFiltersTest extends TestCase
 
         $this->get(route('stables.index'))->assertOk()->assertSeeInOrder(['Ace Stables', 'Zed Stables'])->assertDontSee('Waiting Stables');
     }
+
+    public function test_the_place_boards_show_a_map_and_sort_nearest_first(): void
+    {
+        $place = fn (string $name, ?float $lat, ?float $lng) => $this->row('stables', [
+            'en_name' => $name, 'ar_name' => $name, 'slug' => strtolower(str_replace(' ', '-', $name)),
+            'latitude' => $lat, 'longitude' => $lng, 'is_active' => true, 'city_id' => $this->ids['seeb'], 'country_id' => $this->ids['oman'],
+        ]);
+        $place('Alpha Far', 17.0194, 54.0897);
+        $place('Bravo Nowhere', null, null);
+        $place('Charlie Near', 23.60, 58.40);
+
+        $map = $this->get(route('stables.index', ['view' => 'map']))->assertOk()
+            ->assertSee('data-places-map', false)
+            ->assertSee(trans_choice('places.no_location', 1, ['count' => 1]));
+        $points = json_decode(html_entity_decode((string) str($map->getContent())->between("data-places='", "'")), true);
+        $this->assertEqualsCanonicalizing(['Alpha Far', 'Charlie Near'], array_column($points, 'name'));
+        $this->assertSame(route('stables.show', 'charlie-near'), collect($points)->firstWhere('name', 'Charlie Near')['url']);
+
+        $this->get(route('stables.index', ['sort' => 'nearest', 'lat' => 23.588, 'lng' => 58.383]))->assertOk()
+            ->assertSeeInOrder(['Charlie Near', '2.2 km', 'Alpha Far', 'Bravo Nowhere'])
+            ->assertSee(__('places.sort_nearest'));
+
+        // the app's WebView: the map alone, without the board around it
+        $this->get(route('stables.index', ['view' => 'map']), ['User-Agent' => 'Mozilla/5.0 MuhraApp/1.3.0'])->assertOk()
+            ->assertSee('data-places-map', false)
+            ->assertDontSee('data-board-filters', false);
+
+        $this->get(route('clinics.index', ['view' => 'map']))->assertOk()->assertSee('data-places-map', false);
+    }
 }

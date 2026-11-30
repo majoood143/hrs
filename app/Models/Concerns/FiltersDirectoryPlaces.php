@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 trait FiltersDirectoryPlaces
 {
     /** Sort options; the first is the default. */
-    public const SORTS = ['name', 'newest'];
+    public const SORTS = ['name', 'newest', 'nearest'];
 
     /**
      * @param  array<string, mixed>  $filters  type, service_id, country_id, region_id, city_id
@@ -33,8 +33,23 @@ trait FiltersDirectoryPlaces
             );
     }
 
-    public function scopeSortedBy(Builder $query, ?string $sort): Builder
+    /**
+     * `nearest` (with the person's [lat, lng]): places without a pin last. The flat approximation
+     * sorts like the real distance at these scales and needs no trig, which SQLite lacks.
+     *
+     * @param  array{float, float}|null  $near
+     */
+    public function scopeSortedBy(Builder $query, ?string $sort, ?array $near = null): Builder
     {
+        if ($sort === 'nearest' && $near !== null) {
+            [$lat, $lng] = $near;
+            $cos = cos(deg2rad($lat));
+
+            return $query->orderByRaw('latitude is null')
+                ->orderByRaw('(latitude - ?) * (latitude - ?) + ((longitude - ?) * ?) * ((longitude - ?) * ?)', [$lat, $lat, $lng, $cos, $lng, $cos])
+                ->orderBy('en_name');
+        }
+
         return $sort === 'newest' ? $query->latest('id') : $query->orderBy('en_name');
     }
 }

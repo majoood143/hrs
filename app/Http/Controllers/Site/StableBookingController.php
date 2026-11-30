@@ -16,6 +16,7 @@ use App\Services\Stables\CreateStableBooking;
 use App\Services\Stables\SlotFinder;
 use App\Services\Stables\StableBookingPricing;
 use App\Services\Stables\StablePackages;
+use App\Support\Maps\Distance;
 use App\Support\Seo;
 use App\Support\StableBookingForm;
 use App\Support\StableBookingSettings;
@@ -51,6 +52,7 @@ class StableBookingController extends Controller
             'city_id' => $request->integer('city_id') ?: null,
             'type' => $request->integer('type') ?: null,
             'time' => in_array($request->query('time'), SlotFinder::TIMES_OF_DAY, true) ? $request->query('time') : null,
+            'near' => Distance::fromRequest($request),
         ];
 
         // one query for the whole week strip, then the chosen day out of it

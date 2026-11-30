@@ -22,6 +22,7 @@ use App\Services\Stables\CreateStableBooking;
 use App\Services\Stables\SlotFinder;
 use App\Services\Stables\StableBookingPricing;
 use App\Services\Stables\StablePackages;
+use App\Support\Maps\Distance;
 use App\Support\StableBookingForm;
 use App\Support\StableBookingSettings;
 use Carbon\CarbonImmutable;
@@ -61,6 +62,9 @@ class BookingController extends Controller
             /** A bookable service's id, from `types`. */
             'type' => ['nullable', 'integer'],
             'time' => ['nullable', Rule::in(SlotFinder::TIMES_OF_DAY)],
+            /** The person's position: nearest stable first, and each stable's `distance`. */
+            'lat' => ['nullable', 'numeric', 'between:-90,90', 'required_with:lng'],
+            'lng' => ['nullable', 'numeric', 'between:-180,180', 'required_with:lat'],
         ]);
 
         $today = BookingSlot::today();
@@ -72,6 +76,7 @@ class BookingController extends Controller
             'city_id' => $data['city_id'] ?? null,
             'type' => isset($data['type']) ? (int) $data['type'] : null,
             'time' => $data['time'] ?? null,
+            'near' => Distance::fromRequest($request),
         ];
 
         // one query for the whole week strip, then the chosen day out of it (as the website does)

@@ -119,6 +119,7 @@ final class DirectoryPlaceSchema
                                 ->rule('url:http,https')
                                 ->maxLength(255)
                                 ->columnSpanFull(),
+                            ...PlaceFormFields::mapPin(),
                             TextInput::make('phone')
                                 ->label($label('phone'))
                                 ->tel()

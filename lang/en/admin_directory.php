@@ -24,6 +24,8 @@ return [
         'city' => 'City',
         'address' => 'Address',
         'map_link' => 'Map link',
+        'latitude' => 'Latitude',
+        'longitude' => 'Longitude',
         'phone' => 'Contact number',
         'website_url' => 'Website URL',
         'instagram_url' => 'Instagram URL',
@@ -48,5 +50,8 @@ return [
     'applies_to' => [
         'all' => 'All types',
         'both' => 'Both',
+    ],
+    'help' => [
+        'map_pin' => 'Filled from the map link when it is saved. Type it only when the link cannot be read.',
     ],
 ];

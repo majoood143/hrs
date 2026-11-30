@@ -71,4 +71,9 @@ return [
         'feature_disabled' => 'هذه الخدمة غير متاحة في التطبيق حاليًا.',
         'announcement_button' => 'فتح',
     ],
+    // a place's distance from the person searching
+    'distance' => [
+        'km' => ':n كم',
+        'm' => ':n م',
+    ],
 ];

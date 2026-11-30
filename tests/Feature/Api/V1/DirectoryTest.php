@@ -128,6 +128,33 @@ class DirectoryTest extends TestCase
         $this->assertNotNull($pharmacy);
     }
 
+    public function test_places_sort_nearest_first_with_their_distance(): void
+    {
+        $this->place('stables', ['en_name' => 'A Far', 'ar_name' => 'بعيد', 'slug' => 'far', 'latitude' => 17.0194, 'longitude' => 54.0897]);
+        $this->place('stables', ['en_name' => 'B Nowhere', 'ar_name' => 'مجهول', 'slug' => 'nowhere']);
+        $this->place('stables', ['en_name' => 'C Near', 'ar_name' => 'قريب', 'slug' => 'near', 'latitude' => 23.60, 'longitude' => 58.40]);
+        $here = 'lat=23.588&lng=58.383';
+
+        $this->getJson("/api/v1/stables?sort=nearest&{$here}")
+            ->assertOk()
+            ->assertJsonPath('data.*.slug', ['near', 'far', 'nowhere'])
+            ->assertJsonPath('data.0.distance', '2.2 km')
+            ->assertJsonPath('data.0.latitude', 23.6)
+            ->assertJsonPath('data.2.distance', null)
+            ->assertJsonPath('data.2.distance_km', null)
+            ->assertJsonPath('meta.total', 3);
+        $this->assertSame('2.2 كم', $this->getJson("/api/v1/stables?sort=nearest&{$here}", ['Accept-Language' => 'ar'])->json('data.0.distance'));
+
+        // a distance on every sort once the point is given; "nearest" without one is by name
+        $this->assertSame('2.2 km', $this->getJson("/api/v1/stables/near?{$here}")->json('data.distance'));
+        $this->assertSame(['far', 'nowhere', 'near'], $this->getJson('/api/v1/stables?sort=nearest')->json('data.*.slug'));
+        $this->assertNull($this->getJson('/api/v1/stables')->json('data.0.distance_km'));
+
+        $this->getJson('/api/v1/stables?lat=23.5')->assertUnprocessable()->assertJsonValidationErrors('lng');
+        $this->getJson('/api/v1/stables?lat=123&lng=58')->assertUnprocessable()->assertJsonValidationErrors('lat');
+        $this->assertDoesNotMatchRegularExpression('/[A-Za-z]{3,}/', $this->getJson('/api/v1/stables?lat=23.5', ['Accept-Language' => 'ar'])->json('errors.lng.0'));
+    }
+
     public function test_a_place_page_has_hours_contact_and_services_and_shops_their_payment_options(): void
     {
         $this->place('shops', [

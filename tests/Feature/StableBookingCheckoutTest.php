@@ -556,6 +556,24 @@ class StableBookingCheckoutTest extends TestCase
 
     // ── public pages ─────────────────────────────────────────────────────────
 
+    public function test_the_search_can_put_the_nearest_stable_first(): void
+    {
+        $this->stable->forceFill(['latitude' => 17.0194, 'longitude' => 54.0897])->save();
+        $near = $this->makeStable(null, ['slug' => 'muscat-riders', 'en_name' => 'Muscat Riders', 'ar_name' => 'فرسان مسقط']);
+        $near->forceFill(['latitude' => 23.60, 'longitude' => 58.40])->save();
+        app(SlotGenerator::class)->sync($this->makeSchedule($this->makeOffering($near), [2], ['15:00']));
+
+        $this->get(route('bookings.search', ['date' => '2026-10-06']))->assertOk()
+            ->assertSeeInOrder(['Desert Riders', 'Muscat Riders'])
+            ->assertSee('data-near-me', false);
+
+        $this->get(route('bookings.search', ['date' => '2026-10-06', 'lat' => 23.588, 'lng' => 58.383]))->assertOk()
+            ->assertSeeInOrder(['Muscat Riders', '2.2 km', 'Desert Riders', '856.5 km'])
+            // a new search and the day strip keep the position
+            ->assertSee('name="lat" value="23.588"', false)
+            ->assertSee('lat=23.588', false);
+    }
+
     public function test_the_search_finds_open_times_by_date_and_riders(): void
     {
         $this->get(route('bookings.search', ['date' => '2026-10-06', 'riders' => 2]))

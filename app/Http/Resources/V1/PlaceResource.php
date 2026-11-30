@@ -11,6 +11,7 @@ use App\Models\Stable;
 use App\Models\StableOffering;
 use App\Models\StableReview;
 use App\Services\Stables\SlotFinder;
+use App\Support\Maps\Distance;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -60,6 +61,11 @@ class PlaceResource extends JsonResource
              * @var string|null
              */
             'map_link' => $place->getAttribute('map_link'),
+            /** The map pin, when the place has one. @var float|null */
+            'latitude' => $place->getAttribute('latitude'),
+            /** @var float|null */
+            'longitude' => $place->getAttribute('longitude'),
+            ...Distance::fields(Distance::fromRequest($request), $place->getAttribute('latitude'), $place->getAttribute('longitude')),
             /** @var string|null */
             'phone' => $place->getAttribute('phone'),
             /**

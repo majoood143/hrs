@@ -9,8 +9,9 @@
         ->active()
         ->with(['city', 'country', 'services'])
         ->filteredBy(request()->only(['service_id', 'country_id', 'region_id', 'city_id']))
-        ->sortedBy($sort);
+        ->sortedBy($sort, $near = \App\Support\Maps\Distance::fromRequest(request()));
 
+    $mapQuery = clone $query; // before paging: paginate() sets the limit on \$query
     $stables = $query->paginate(9)->withQueryString();
 
     $countries = \App\Models\Country::query()->public()->with('region.city')->orderBy('en_name')->get();
@@ -39,6 +40,11 @@
 
     $hasFilters = ! empty($chips);
 @endphp
+
+@if(request('view') === 'map' && \App\Support\MobileApp\MobilePages::inApp(request()))
+    {{-- the app's WebView: only the map --}}
+    @include('site.places._map', ['query' => $mapQuery, 'route' => 'stables.show', 'viewLabel' => __('stables.view_stable'), 'fullscreen' => true])
+@else
 
 <div class="mx-auto max-w-7xl px-6 py-14" data-board>
     <div class="mx-auto max-w-2xl text-center" data-reveal>
@@ -128,6 +134,8 @@
         </div>
     @endif
 
+    @include('site.places._view-switch')
+
     <div class="mt-8 flex items-center justify-between text-sm text-warm-900/60">
         <span>{{ trans_choice('stables.results_count', $stables->total(), ['count' => $stables->total()]) }}</span>
 
@@ -136,6 +144,9 @@
             <select form="board-sort" name="sort" onchange="document.getElementById('board-sort').submit()" class="rounded-lg border border-warm-200 bg-white px-3 py-1.5 text-sm font-semibold text-warm-800">
                 <option value="name" @selected($sort === 'name')>{{ __('stables.sort_name') }}</option>
                 <option value="newest" @selected($sort === 'newest')>{{ __('stables.sort_newest') }}</option>
+                @if($near)
+                    <option value="nearest" @selected($sort === 'nearest')>{{ __('places.sort_nearest') }}</option>
+                @endif
             </select>
         </label>
         <form id="board-sort" method="GET" action="{{ request()->url() }}" class="hidden">
@@ -145,7 +156,9 @@
         </form>
     </div>
 
-    @if($stables->isEmpty())
+    @if(request('view') === 'map')
+        @include('site.places._map', ['query' => $mapQuery, 'route' => 'stables.show', 'viewLabel' => __('stables.view_stable'), 'fullscreen' => false])
+    @elseif($stables->isEmpty())
         <div class="mt-10 rounded-3xl border border-dashed border-warm-300 bg-white/60 px-6 py-16 text-center" data-reveal>
             <p class="font-display text-xl font-semibold text-warm-900">{{ __('stables.no_results_title') }}</p>
             <p class="mt-2 text-warm-900/60">{{ __('stables.no_results_body') }}</p>
@@ -161,6 +174,9 @@
                     <div class="p-5">
                         <p class="font-display text-lg font-semibold text-warm-900">{{ $stable->name }}</p>
                         <p class="mt-1 text-xs text-warm-900/60">📍 {{ $stable->city?->name }}, {{ $stable->country?->name }}</p>
+                        @if($distance = \App\Support\Maps\Distance::fields($near, $stable->latitude, $stable->longitude)['distance'])
+                            <p class="mt-1 text-xs font-semibold text-warm-700">🧭 {{ $distance }}</p>
+                        @endif
 
                         @if($stable->services->isNotEmpty())
                             <div class="mt-3 flex flex-wrap gap-1.5">
@@ -185,3 +201,4 @@
 </div>
 
 <div data-board-drawer-backdrop class="fixed inset-0 z-40 hidden bg-warm-950/40 md:hidden"></div>
+@endif

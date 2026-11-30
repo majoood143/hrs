@@ -72,4 +72,9 @@ return [
         'feature_disabled' => 'This is not available in the app right now.',
         'announcement_button' => 'Open',
     ],
+    // a place's distance from the person searching
+    'distance' => [
+        'km' => ':n km',
+        'm' => ':n m',
+    ],
 ];

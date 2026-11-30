@@ -3,6 +3,7 @@
 namespace App\Services\Stables;
 
 use App\Models\BookingSlot;
+use App\Support\Maps\Distance;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -17,8 +18,8 @@ class SlotFinder
     public const TIMES_OF_DAY = ['morning', 'afternoon', 'evening'];
 
     /**
-     * @param  array{region_id?: ?int, city_id?: ?int, type?: ?int, stable_id?: ?int, offering_id?: ?int, time?: ?string}  $filters
-     * @return Collection<int, BookingSlot> sorted by date and time
+     * @param  array{region_id?: ?int, city_id?: ?int, type?: ?int, stable_id?: ?int, offering_id?: ?int, time?: ?string, near?: ?array{float, float}}  $filters
+     * @return Collection<int, BookingSlot> sorted by date and time (with `near`: nearest stable first, stables without a pin last)
      */
     public function between(string $from, string $to, int $riders = 1, array $filters = []): Collection
     {
@@ -48,6 +49,10 @@ class SlotFinder
             ->filter(fn (BookingSlot $slot) => $slot->remainingPlaces() >= $riders
                 && $slot->bookingClosesAt()->isFuture()
                 && $this->matchesTimeOfDay($slot, $filters['time'] ?? null))
+            // a stable sort: each stable's times keep their date and time order
+            ->when($filters['near'] ?? null, fn (Collection $slots, array $near) => $slots->sortBy(
+                fn (BookingSlot $slot) => $slot->stable->latitude === null ? INF : Distance::km($near[0], $near[1], $slot->stable->latitude, $slot->stable->longitude)
+            ))
             ->values();
     }
 

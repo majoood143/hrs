@@ -29,6 +29,8 @@ return [
         'en_address' => 'e.g. Way 1234, Al Mawaleh',
         'ar_address' => 'e.g. سكة 1234، الموالح',
         'map_link' => 'Paste the Google Maps link',
+        'latitude' => 'e.g. 23.5880',
+        'longitude' => 'e.g. 58.3829',
         'location' => 'e.g. header',
 
         // names and texts (fallbacks; models.* has the real examples)

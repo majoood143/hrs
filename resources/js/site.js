@@ -1390,6 +1390,44 @@ function eventsCalendar() {
     renderCalendar(false);
 }
 
+// The directory boards' map: Leaflet (+ its CSS) only on a page that shows one.
+function placesMaps() {
+    const roots = document.querySelectorAll('[data-places-map]');
+    if (!roots.length) return;
+
+    import('./places-map.js').then(({ placesMap }) => roots.forEach(placesMap));
+}
+
+// "Near me": the browser's position (rounded to ~100 m, so a shared link does not pin a home), then
+// the same page sorted nearest first. The position is only ever in this one URL.
+function nearMeButtons() {
+    document.querySelectorAll('[data-near-me]').forEach((button) => {
+        button.addEventListener('click', () => {
+            if (!navigator.geolocation) {
+                window.alert(button.dataset.failed);
+                return;
+            }
+
+            button.disabled = true;
+            navigator.geolocation.getCurrentPosition(
+                ({ coords }) => {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('lat', coords.latitude.toFixed(3));
+                    url.searchParams.set('lng', coords.longitude.toFixed(3));
+                    url.searchParams.set('sort', 'nearest');
+                    url.searchParams.delete('page');
+                    window.location.href = url.toString();
+                },
+                () => {
+                    button.disabled = false;
+                    window.alert(button.dataset.failed);
+                },
+                { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
+            );
+        });
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     heroSlideshow();
     horseGallerySlider();
@@ -1418,4 +1456,6 @@ document.addEventListener('DOMContentLoaded', () => {
     racingSearch();
     silksDesigner();
     auctionLive();
+    placesMaps();
+    nearMeButtons();
 });

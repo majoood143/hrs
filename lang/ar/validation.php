@@ -160,6 +160,8 @@ return [
     // Names of the fields validated without their own (the mobile API's requests), so an Arabic
     // message never shows "phone" or "code". A form's own names come first.
     'attributes' => [
+        'lat' => 'خط العرض',
+        'lng' => 'خط الطول',
         'spent_on' => 'تاريخ المصروف',
         'horse_id' => 'الحصان',
         'vendor' => 'المورّد',

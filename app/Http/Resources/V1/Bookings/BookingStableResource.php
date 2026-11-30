@@ -4,6 +4,7 @@ namespace App\Http\Resources\V1\Bookings;
 
 use App\Http\Resources\V1\LookupResource;
 use App\Models\Stable;
+use App\Support\Maps\Distance;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -29,6 +30,8 @@ class BookingStableResource extends JsonResource
             'address' => $stable->address,
             /** @var string|null */
             'map_link' => $stable->map_link,
+            /** How far from `lat`/`lng` on the search, when both sides are known. */
+            ...Distance::fields(Distance::fromRequest($request), $stable->latitude, $stable->longitude),
             /** @var string|null */
             'phone' => $stable->phone,
         ];

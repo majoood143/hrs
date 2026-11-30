@@ -16,6 +16,7 @@ use App\Filament\Resources\StableResource\StableApprovalActions;
 use App\Filament\Stable\Schemas\StableProfileForm;
 use App\Filament\Support\InUseDeleteActions;
 use App\Filament\Support\LocationFields;
+use App\Filament\Support\PlaceFormFields;
 use App\Filament\Support\WebsiteLinkActions;
 use App\Models\City;
 use App\Models\Country;
@@ -152,6 +153,7 @@ class StableResource extends Resource
                                     ->map(fn ($field) => $field->columnSpanFull())
                                     ->values()
                                     ->all(),
+                                ...PlaceFormFields::mapPin(),
                             ])->icon('heroicon-o-map-pin')
                             ->columns(3),
                         Tab::make(__('stable_panel.profile.tabs.description'))
