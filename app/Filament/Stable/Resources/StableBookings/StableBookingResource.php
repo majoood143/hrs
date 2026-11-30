@@ -3,7 +3,9 @@
 namespace App\Filament\Stable\Resources\StableBookings;
 
 use App\Enums\StableBookingStatus;
+use App\Enums\StableRole;
 use App\Filament\Stable\Resources\StableBookings\Pages\ListStableBookings;
+use App\Filament\Stable\Support\StableAccess;
 use App\Models\BookingSlot;
 use App\Models\SiteSetting;
 use App\Models\StableBooking;
@@ -208,10 +210,12 @@ class StableBookingResource extends Resource
                 TextColumn::make('commission')
                     ->label(__('stable_statement.fields.commission'))
                     ->state(fn (StableBooking $record) => static::money($record, 'commission'))
+                    ->visible(fn () => StableAccess::may(StableRole::MONEY))
                     ->toggleable(),
                 TextColumn::make('stable_share')
                     ->label(__('stable_statement.fields.stable_share'))
                     ->state(fn (StableBooking $record) => static::money($record, 'share'))
+                    ->visible(fn () => StableAccess::may(StableRole::MONEY))
                     ->toggleable(),
                 TextColumn::make('status')
                     ->label(__('stable_panel.bookings.status'))
@@ -322,7 +326,7 @@ class StableBookingResource extends Resource
             ->label(__('stable_panel.bookings.cancel'))
             ->icon('heroicon-o-x-circle')
             ->color('danger')
-            ->visible(fn (StableBooking $record) => $record->isActive())
+            ->visible(fn (StableBooking $record) => $record->isActive() && StableAccess::may(StableRole::CANCEL))
             ->modalDescription(fn (StableBooking $record) => static::cancelHint($record))
             ->schema([
                 Textarea::make('reason')

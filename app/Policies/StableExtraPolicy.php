@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
+use App\Enums\StableRole;
 use App\Models\StableExtra;
 use App\Policies\Concerns\ChecksStableMembership;
 use Illuminate\Auth\Access\HandlesAuthorization;
@@ -20,27 +21,27 @@ class StableExtraPolicy
 
     public function viewAny(AuthUser $user): bool
     {
-        return $this->isStableMember($user) || $user->can('ViewAny:Stable');
+        return $this->isStableMember($user, null, StableRole::SETUP) || $user->can('ViewAny:Stable');
     }
 
     public function view(AuthUser $user, StableExtra $record): bool
     {
-        return $this->isStableMember($user, $record) || $user->can('View:Stable');
+        return $this->isStableMember($user, $record, StableRole::SETUP) || $user->can('View:Stable');
     }
 
     public function create(AuthUser $user): bool
     {
-        return $this->isStableMember($user) || $user->can('Update:Stable');
+        return $this->isStableMember($user, null, StableRole::SETUP) || $user->can('Update:Stable');
     }
 
     public function update(AuthUser $user, StableExtra $record): bool
     {
-        return $this->isStableMember($user, $record) || $user->can('Update:Stable');
+        return $this->isStableMember($user, $record, StableRole::SETUP) || $user->can('Update:Stable');
     }
 
     public function delete(AuthUser $user, StableExtra $record): bool
     {
-        return $this->isStableMember($user, $record) || $user->can('Update:Stable');
+        return $this->isStableMember($user, $record, StableRole::SETUP) || $user->can('Update:Stable');
     }
 
     public function deleteAny(AuthUser $user): bool

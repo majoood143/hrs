@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1\Owner;
 
 use App\Enums\StableBookingStatus;
+use App\Enums\StableRole;
 use App\Filament\Stable\Pages\CheckIn;
 use App\Http\Controllers\Api\V1\Concerns\PaginatesListings;
 use App\Http\Controllers\Api\V1\Owner\Concerns\FindsOwnerStable;
@@ -142,11 +143,12 @@ class OwnerBookingController extends Controller
      * Cancel a booking
      *
      * While it waits for payment or is confirmed. The customer is sent the reason; a paid booking
-     * is left to refund. 409 `booking_unavailable` when it is no longer active.
+     * is left to refund. 409 `booking_unavailable` when it is no longer active; 403 `not_allowed`
+     * for staff (owners and managers only).
      */
     public function cancel(Request $request, string $slug, string $reference, StableBookingActions $actions): OwnerBookingResource|JsonResponse
     {
-        $booking = $this->find($request, $slug, $reference);
+        $booking = $this->find($request, $slug, $reference, StableRole::CANCEL);
         $data = $request->validate([
             /** Sent to the customer. */
             'reason' => ['required', 'string', 'max:500'],
@@ -180,9 +182,9 @@ class OwnerBookingController extends Controller
                 ->orWhere(fn (Builder $q) => $q->where('date', $today)->where('start_time', '<=', $now))));
     }
 
-    private function find(Request $request, string $slug, string $reference): StableBooking
+    private function find(Request $request, string $slug, string $reference, ?string $permission = null): StableBooking
     {
-        return static::query($this->ownerStable($request, $slug))->where('stable_bookings.reference', $reference)->firstOrFail();
+        return static::query($this->ownerStable($request, $slug, $permission))->where('stable_bookings.reference', $reference)->firstOrFail();
     }
 
     /** The panel offers attended / no-show from the session's day on. */

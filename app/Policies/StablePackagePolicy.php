@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
+use App\Enums\StableRole;
 use App\Models\StablePackage;
 use App\Policies\Concerns\ChecksStableMembership;
 use Illuminate\Auth\Access\HandlesAuthorization;
@@ -17,27 +18,27 @@ class StablePackagePolicy
 
     public function viewAny(AuthUser $user): bool
     {
-        return $this->isStableMember($user) || $user->can('ViewAny:StablePackage');
+        return $this->isStableMember($user, null, StableRole::SETUP) || $user->can('ViewAny:StablePackage');
     }
 
     public function view(AuthUser $user, StablePackage $record): bool
     {
-        return $this->isStableMember($user, $record) || $user->can('View:StablePackage');
+        return $this->isStableMember($user, $record, StableRole::SETUP) || $user->can('View:StablePackage');
     }
 
     public function create(AuthUser $user): bool
     {
-        return $this->isStableMember($user) || $user->can('Create:StablePackage');
+        return $this->isStableMember($user, null, StableRole::SETUP) || $user->can('Create:StablePackage');
     }
 
     public function update(AuthUser $user, StablePackage $record): bool
     {
-        return $this->isStableMember($user, $record) || $user->can('Update:StablePackage');
+        return $this->isStableMember($user, $record, StableRole::SETUP) || $user->can('Update:StablePackage');
     }
 
     public function delete(AuthUser $user, StablePackage $record): bool
     {
-        return ($this->isStableMember($user, $record) && ! $record->purchases()->exists()) || $user->can('Delete:StablePackage');
+        return ($this->isStableMember($user, $record, StableRole::SETUP) && ! $record->purchases()->exists()) || $user->can('Delete:StablePackage');
     }
 
     public function deleteAny(AuthUser $user): bool

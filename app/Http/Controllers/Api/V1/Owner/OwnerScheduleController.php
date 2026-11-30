@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Owner;
 
+use App\Enums\StableRole;
 use App\Http\Controllers\Api\V1\Owner\Concerns\FindsOwnerStable;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\Owner\OwnerClosureResource;
@@ -117,7 +118,7 @@ class OwnerScheduleController extends Controller
      */
     public function storeClosure(Request $request, string $slug, SlotGenerator $generator): JsonResponse
     {
-        $stable = $this->ownerStable($request, $slug);
+        $stable = $this->ownerStable($request, $slug, StableRole::SCHEDULE);
         $today = BookingSlot::today();
         $data = $request->validate([
             /** @example 2026-10-20 */
@@ -155,7 +156,7 @@ class OwnerScheduleController extends Controller
     /** Reopen closed days: their times come back from the weekly schedules. */
     public function destroyClosure(Request $request, string $slug, int $id, SlotGenerator $generator): JsonResponse
     {
-        $stable = $this->ownerStable($request, $slug);
+        $stable = $this->ownerStable($request, $slug, StableRole::SCHEDULE);
         $closure = $stable->closures()->whereKey($id)->firstOrFail();
 
         $closure->delete();
@@ -167,7 +168,7 @@ class OwnerScheduleController extends Controller
     private function setOpen(Request $request, string $slug, int $id, bool $open): OwnerSlotResource|JsonResponse
     {
         $slot = BookingSlot::query()
-            ->where('stable_id', $this->ownerStable($request, $slug)->getKey())
+            ->where('stable_id', $this->ownerStable($request, $slug, StableRole::SCHEDULE)->getKey())
             ->whereKey($id)
             ->with(['offering', 'trainer'])
             ->firstOrFail();

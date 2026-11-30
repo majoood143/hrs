@@ -34,7 +34,7 @@
                     </p>
                 @endif
 
-                @if ($status === StableApprovalStatus::Approved && $stable->formatted_commission)
+                @if ($showCommission && $status === StableApprovalStatus::Approved && $stable->formatted_commission)
                     <p class="text-sm text-gray-600 dark:text-gray-300">
                         <span class="font-medium">{{ __('stable_panel.fields.commission') }}:</span> {{ $stable->formatted_commission }}
                     </p>

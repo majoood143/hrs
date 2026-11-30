@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
+use App\Enums\StableRole;
 use App\Models\Expense;
 use App\Policies\Concerns\ChecksStableMembership;
 use App\Services\Reports\ClosedBooks;
@@ -22,27 +23,27 @@ class ExpensePolicy
 
     public function viewAny(AuthUser $user): bool
     {
-        return Expense::enabled() && ($this->isStableMember($user) || $user->can('ViewAny:Expense'));
+        return Expense::enabled() && ($this->isStableMember($user, null, StableRole::MONEY) || $user->can('ViewAny:Expense'));
     }
 
     public function view(AuthUser $user, Expense $record): bool
     {
-        return Expense::enabled() && ($this->isStableMember($user, $record) || $user->can('View:Expense'));
+        return Expense::enabled() && ($this->isStableMember($user, $record, StableRole::MONEY) || $user->can('View:Expense'));
     }
 
     public function create(AuthUser $user): bool
     {
-        return Expense::enabled() && ($this->isStableMember($user) || $user->can('Create:Expense'));
+        return Expense::enabled() && ($this->isStableMember($user, null, StableRole::MONEY) || $user->can('Create:Expense'));
     }
 
     public function update(AuthUser $user, Expense $record): bool
     {
-        return Expense::enabled() && ($this->isStableMember($user, $record) || $this->adminMayChange($user, $record, 'Update:Expense'));
+        return Expense::enabled() && ($this->isStableMember($user, $record, StableRole::MONEY) || $this->adminMayChange($user, $record, 'Update:Expense'));
     }
 
     public function delete(AuthUser $user, Expense $record): bool
     {
-        return Expense::enabled() && ($this->isStableMember($user, $record) || $this->adminMayChange($user, $record, 'Delete:Expense'));
+        return Expense::enabled() && ($this->isStableMember($user, $record, StableRole::MONEY) || $this->adminMayChange($user, $record, 'Delete:Expense'));
     }
 
     public function deleteAny(AuthUser $user): bool

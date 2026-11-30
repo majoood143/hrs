@@ -24,6 +24,7 @@ use App\Http\Controllers\Api\V1\Owner\OwnerExpenseController;
 use App\Http\Controllers\Api\V1\Owner\OwnerPosController;
 use App\Http\Controllers\Api\V1\Owner\OwnerScheduleController;
 use App\Http\Controllers\Api\V1\Owner\OwnerStableController;
+use App\Http\Controllers\Api\V1\Owner\OwnerTeamController;
 use App\Http\Controllers\Api\V1\PageController;
 use App\Http\Controllers\Api\V1\PushController;
 use App\Http\Controllers\Api\V1\RacingController;
@@ -207,6 +208,14 @@ Route::prefix('v1')
                         Route::post('slots/{id}/open', [OwnerScheduleController::class, 'open'])->whereNumber('id')->name('slots.open');
                         Route::post('closures', [OwnerScheduleController::class, 'storeClosure'])->name('closures.store');
                         Route::delete('closures/{id}', [OwnerScheduleController::class, 'destroyClosure'])->whereNumber('id')->name('closures.destroy');
+                    });
+
+                    // the stable's team (owners only)
+                    Route::get('team', [OwnerTeamController::class, 'index'])->name('team.index');
+                    Route::middleware('throttle:api-owner')->group(function () {
+                        Route::post('team', [OwnerTeamController::class, 'store'])->name('team.store');
+                        Route::post('team/{id}', [OwnerTeamController::class, 'update'])->whereNumber('id')->name('team.update');
+                        Route::delete('team/{id}', [OwnerTeamController::class, 'destroy'])->whereNumber('id')->name('team.destroy');
                     });
 
                     // the stable's desk (POS): General Settings → Modules → POS, the stable's switch + the app feature

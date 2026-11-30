@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Owner;
 
+use App\Enums\StableRole;
 use App\Http\Controllers\Api\V1\Owner\Concerns\FindsOwnerStable;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\Bookings\ExtraLineResource;
@@ -103,8 +104,8 @@ class OwnerPosController extends Controller
             'discount' => $quote->discount > 0 ? $money($quote->discount) : null,
             'vat' => $money($quote->vatOnPrice),
             'total' => $money($quote->total()),
-            /** Our commission, out of the stable's share (not added to the total). */
-            'commission' => $money($quote->commission + $quote->vatOnCommission),
+            /** Our commission, out of the stable's share (not added to the total); null for a team member who is not an owner. @var MoneyResource|null */
+            'commission' => $this->mayIn($request, $stable, StableRole::MONEY) ? $money($quote->commission + $quote->vatOnCommission) : null,
         ]);
     }
 
@@ -193,6 +194,7 @@ class OwnerPosController extends Controller
         $report = PosReport::forPeriod($stable, $period);
         $t = $report->totals();
         $money = fn (int $baisa) => new MoneyResource($baisa / 1000);
+        $split = $this->mayIn($request, $stable, StableRole::MONEY);
 
         return response()->json([
             'period' => [
@@ -210,9 +212,10 @@ class OwnerPosController extends Controller
                 'refunds' => $money($t['refunds']),
                 /** sales − refunds */
                 'net' => $money($t['net']),
-                /** Our commission (and its VAT) on them, owed by the stable in its statement. */
-                'commission' => $money($t['commission']),
-                'stable_share' => $money($t['stable_share']),
+                /** Our commission (and its VAT) on them, owed by the stable in its statement; null (with `stable_share`) for a team member who is not an owner. @var MoneyResource|null */
+                'commission' => $split ? $money($t['commission']) : null,
+                /** @var MoneyResource|null */
+                'stable_share' => $split ? $money($t['stable_share']) : null,
                 /** The average sale. */
                 'average' => $money($t['count'] > 0 ? intdiv($t['sales'], $t['count']) : 0),
                 'unpaid_links' => $money($t['unpaid_links']),
@@ -234,11 +237,11 @@ class OwnerPosController extends Controller
      * Refund a desk sale
      *
      * Gives the money back in full (the stable hands it over); a session still to come is cancelled
-     * and the customer is sent the reason.
+     * and the customer is sent the reason. Owners only (403 `not_allowed` for the rest of the team).
      */
     public function refund(Request $request, string $slug, string $number): PosSaleResource|JsonResponse
     {
-        $stable = $this->deskStable($request, $slug);
+        $stable = $this->deskStable($request, $slug, StableRole::REFUND);
         $data = $request->validate([
             /** Sent to the customer. */
             'reason' => ['required', 'string', 'max:500'],
@@ -256,10 +259,10 @@ class OwnerPosController extends Controller
         return PosSaleResource::make(PosReport::deskOrders($stable)->findOrFail($order->getKey()));
     }
 
-    /** The owner's stable, when its desk is open (module, the stable's switch, taking bookings). */
-    private function deskStable(Request $request, string $slug): Stable
+    /** The member's stable, when its desk is open (module, the stable's switch, taking bookings) and their role may use it. */
+    private function deskStable(Request $request, string $slug, string $permission = StableRole::POS): Stable
     {
-        $stable = $this->ownerStable($request, $slug);
+        $stable = $this->ownerStable($request, $slug, $permission);
 
         abort_unless(StablePos::openFor($stable), response()->json(['message' => __('stable_pos.errors.closed'), 'code' => 'pos_closed'], 403));
 

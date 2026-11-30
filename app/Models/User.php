@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\StableRole;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasTenants;
@@ -164,5 +165,32 @@ class User extends Authenticatable implements FilamentUser, HasTenants
         }
 
         return $this->stables()->whereKey($stableId)->exists();
+    }
+
+    /** @var array<int, string>|null stable id => pivot role, read once per request */
+    private ?array $stableRoles = null;
+
+    /** Their role in that stable's team, or null when they are not in it. */
+    public function stableRole(int|string|null $stableId): ?StableRole
+    {
+        $this->stableRoles ??= $this->stables()->pluck('stable_user.role', 'stables.id')->map(fn ($role) => (string) $role)->all();
+
+        return $stableId !== null && array_key_exists((int) $stableId, $this->stableRoles)
+            ? StableRole::fromPivot($this->stableRoles[(int) $stableId])
+            : null;
+    }
+
+    /** In that stable's team and, when a permission is named (StableRole::MONEY…), their role allows it. */
+    public function mayInStable(int|string|null $stableId, ?string $permission = null): bool
+    {
+        $role = $this->stableRole($stableId);
+
+        return $role !== null && ($permission === null || $role->may($permission));
+    }
+
+    public function forgetStableRoles(): void
+    {
+        $this->stableRoles = null;
+        $this->unsetRelation('stables');
     }
 }

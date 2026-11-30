@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\V1\Owner;
 
+use App\Enums\StableRole;
 use App\Http\Resources\V1\OptionResource;
 use App\Models\Stable;
 use App\Support\StablePos;
@@ -9,7 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * One of the owner's stables: where it stands with the admins and whether customers can book it.
+ * One of the member's stables (any role in its team): where it stands with the admins and whether customers can book it.
  *
  * @property-read Stable $resource
  */
@@ -19,6 +20,7 @@ class OwnerStableResource extends JsonResource
     {
         $stable = $this->resource;
         $approval = $stable->approval_status;
+        $role = StableRole::fromPivot($stable->pivot?->role);
 
         return [
             'id' => (int) $stable->id,
@@ -34,8 +36,16 @@ class OwnerStableResource extends JsonResource
             'accepts_bookings' => $stable->acceptsBookings(),
             /** Its desk (POS) is open: the app shows "New sale" and the desk's sales. */
             'pos' => StablePos::openFor($stable),
-            /** The owner's place in it: `owner` or `staff`. @var string|null */
-            'role' => $stable->pivot?->role,
+            /** Their place in its team: `owner`, `manager` or `staff`. */
+            'role' => $role->value,
+            'role_label' => $role->label(),
+            /**
+             * What their role may do beyond the bookings (which every member sees, marks and checks in):
+             * cancel, schedule, setup, pos, refund, money, settings. The app hides the rest; the server refuses it.
+             *
+             * @var list<string>
+             */
+            'permissions' => $role->permissions(),
             /** The website's /stable panel for it (services, schedules, prices, statements…). */
             'panel_url' => url('/stable/'.$stable->slug),
             /** Its public page, once it is shown on the site. @var string|null */

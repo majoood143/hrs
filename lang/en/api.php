@@ -57,6 +57,7 @@ return [
     ],
     'owner' => [
         'not_owner' => 'This is for stable owners. Sign in with your stable account.',
+        'not_allowed' => 'Your role in this stable\'s team does not allow this. Ask the stable\'s owner.',
         'no_account' => 'No stable account uses this number. Sign in with your email and password, or register your stable on the website.',
         'wrong_login' => 'The email or password is not right.',
         'throttled' => 'Too many tries. Please wait :seconds seconds.',

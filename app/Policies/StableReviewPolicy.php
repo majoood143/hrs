@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
+use App\Enums\StableRole;
 use App\Models\StableReview;
 use App\Policies\Concerns\ChecksStableMembership;
 use Illuminate\Auth\Access\HandlesAuthorization;
@@ -32,7 +33,7 @@ class StableReviewPolicy
 
     public function update(AuthUser $user, StableReview $record): bool
     {
-        return $this->isStableMember($user, $record) || $user->can('Update:StableReview');
+        return $this->isStableMember($user, $record, StableRole::SETUP) || $user->can('Update:StableReview');
     }
 
     public function delete(AuthUser $user, StableReview $record): bool

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
+use App\Enums\StableRole;
 use App\Models\Stable;
 use App\Models\User;
 use App\Policies\Concerns\ChecksStableMembership;
@@ -36,7 +37,7 @@ class StablePolicy
 
     public function update(AuthUser $authUser, Stable $stable): bool
     {
-        return $this->isStableMember($authUser, $stable) || $authUser->can('Update:Stable');
+        return $this->isStableMember($authUser, $stable, StableRole::SETTINGS) || $authUser->can('Update:Stable');
     }
 
     public function delete(AuthUser $authUser, Stable $stable): bool

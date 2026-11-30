@@ -13,13 +13,16 @@ use Illuminate\Foundation\Auth\User as AuthUser;
  * else. With a record, the record's stable decides; without one (list, create), the stable they are
  * working in (the /stable panel's current tenant) does.
  *
+ * A member's role (StableRole) limits the rest: name the permission (StableRole::SETUP…) and only
+ * a role that allows it passes; without one, any member does.
+ *
  * An admin who manages stables (User::managesStables()) counts as a member too, but only inside the
  * /stable panel and only for the stable open there: working on its owner's behalf, every change
- * logged. Everywhere else admins keep their Shield permissions.
+ * logged, with an owner's rights. Everywhere else admins keep their Shield permissions.
  */
 trait ChecksStableMembership
 {
-    protected function isStableMember(AuthUser $user, ?Model $record = null): bool
+    protected function isStableMember(AuthUser $user, ?Model $record = null, ?string $permission = null): bool
     {
         if (! $user instanceof User) {
             return false;
@@ -28,13 +31,12 @@ trait ChecksStableMembership
         $stableId = $record === null ? null : ($record instanceof Stable ? $record->getKey() : $record->getAttribute('stable_id'));
 
         if ($user->isStableOwner()) {
-            if ($record !== null) {
-                return $user->belongsToStable($stableId);
+            if ($record === null) {
+                $tenant = Filament::getTenant();
+                $stableId = $tenant instanceof Stable ? $tenant->getKey() : null;
             }
 
-            $tenant = Filament::getTenant();
-
-            return $tenant instanceof Stable && $user->belongsToStable($tenant->getKey());
+            return $user->mayInStable($stableId, $permission);
         }
 
         return $this->actsForStable($user, $stableId);

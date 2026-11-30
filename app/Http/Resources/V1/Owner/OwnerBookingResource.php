@@ -3,12 +3,14 @@
 namespace App\Http\Resources\V1\Owner;
 
 use App\Enums\StableBookingStatus;
+use App\Enums\StableRole;
 use App\Filament\Stable\Resources\StableBookings\StableBookingResource;
 use App\Http\Resources\V1\Bookings\ExtraLineResource;
 use App\Http\Resources\V1\Bookings\SlotResource;
 use App\Http\Resources\V1\MoneyResource;
 use App\Http\Resources\V1\OptionResource;
 use App\Models\StableBooking;
+use App\Models\User;
 use App\Services\Reports\StableLedgerRow;
 use App\Services\Stables\StableBookingActions;
 use App\Support\StableBookingSettings;
@@ -32,7 +34,11 @@ class OwnerBookingResource extends JsonResource
         $status = $booking->status;
         // from the session's day until the attendance window closes (then it is final)
         $due = StableBookingActions::attendanceOpen($booking);
-        $row = $this->ledgerRow($booking);
+        /** @var User|null $member */
+        $member = $request->user('owner_api');
+        // the team's role decides: only owners see the money split, staff cannot cancel
+        $money = ! $member instanceof User || $member->mayInStable($booking->stable_id, StableRole::MONEY);
+        $row = $money ? $this->ledgerRow($booking) : null;
 
         return [
             /** @example BK-7Q2M9XKD */
@@ -83,9 +89,9 @@ class OwnerBookingResource extends JsonResource
             'paid' => (bool) $order?->isPaid(),
             /** What the customer pays in all (fee and VAT included). */
             'total' => new MoneyResource($order?->total),
-            /** What the stable earns from it (price + VAT − refunds − our commission); null for free ones. @var MoneyResource|null */
+            /** What the stable earns from it (price + VAT − refunds − our commission); null for free ones and for a team member who is not an owner. @var MoneyResource|null */
             'stable_share' => $row ? new MoneyResource($row->stableShare() / 1000) : null,
-            /** Our commission with its VAT; null for free ones. @var MoneyResource|null */
+            /** Our commission with its VAT; null like `stable_share`. @var MoneyResource|null */
             'commission' => $row ? new MoneyResource(($row->commission + $row->vatOnCommission) / 1000) : null,
             'refund_due' => (bool) $order?->refundDue(),
             /** `customer`, `stable` or `expired`, once cancelled. @var string|null */
@@ -94,7 +100,7 @@ class OwnerBookingResource extends JsonResource
             'cancellation_reason' => $booking->cancellation_reason,
             'can_mark_attended' => $due && in_array($status, [StableBookingStatus::Confirmed, StableBookingStatus::NoShow], true),
             'can_mark_no_show' => $due && in_array($status, [StableBookingStatus::Confirmed, StableBookingStatus::Completed], true),
-            'can_cancel' => $booking->isActive(),
+            'can_cancel' => $booking->isActive() && (! $member instanceof User || $member->mayInStable($booking->stable_id, StableRole::CANCEL)),
             /** What cancelling means for this one (a paid booking is refunded); shown before asking. */
             'cancel_hint' => StableBookingResource::cancelHint($booking),
             /** @var string|null */

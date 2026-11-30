@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
+use App\Enums\StableRole;
 use App\Models\StableTrainer;
 use App\Policies\Concerns\ChecksStableMembership;
 use Illuminate\Auth\Access\HandlesAuthorization;
@@ -17,27 +18,27 @@ class StableTrainerPolicy
 
     public function viewAny(AuthUser $user): bool
     {
-        return $this->isStableMember($user) || $user->can('ViewAny:StableTrainer');
+        return $this->isStableMember($user, null, StableRole::SETUP) || $user->can('ViewAny:StableTrainer');
     }
 
     public function view(AuthUser $user, StableTrainer $record): bool
     {
-        return $this->isStableMember($user, $record) || $user->can('View:StableTrainer');
+        return $this->isStableMember($user, $record, StableRole::SETUP) || $user->can('View:StableTrainer');
     }
 
     public function create(AuthUser $user): bool
     {
-        return $this->isStableMember($user) || $user->can('Create:StableTrainer');
+        return $this->isStableMember($user, null, StableRole::SETUP) || $user->can('Create:StableTrainer');
     }
 
     public function update(AuthUser $user, StableTrainer $record): bool
     {
-        return $this->isStableMember($user, $record) || $user->can('Update:StableTrainer');
+        return $this->isStableMember($user, $record, StableRole::SETUP) || $user->can('Update:StableTrainer');
     }
 
     public function delete(AuthUser $user, StableTrainer $record): bool
     {
-        return $this->isStableMember($user, $record) || $user->can('Delete:StableTrainer');
+        return $this->isStableMember($user, $record, StableRole::SETUP) || $user->can('Delete:StableTrainer');
     }
 
     public function deleteAny(AuthUser $user): bool

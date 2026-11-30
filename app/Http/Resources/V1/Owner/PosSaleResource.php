@@ -3,11 +3,13 @@
 namespace App\Http\Resources\V1\Owner;
 
 use App\Enums\PaymentStatus;
+use App\Enums\StableRole;
 use App\Http\Resources\V1\MoneyResource;
 use App\Http\Resources\V1\OptionResource;
 use App\Models\BookingSlot;
 use App\Models\PosPayment;
 use App\Models\ServiceOrder;
+use App\Models\User;
 use App\Services\Reports\PosReport;
 use App\Services\Stables\BookingTicketPdf;
 use App\Support\StablePos;
@@ -81,7 +83,9 @@ class PosSaleResource extends JsonResource
             /** @var string|null */
             'ticket_url' => $booking ? app(BookingTicketPdf::class)->url($booking) : null,
             /** Paid at the desk with money left to give back. */
-            'can_refund' => $order->isDeskSale() && $order->isPaid() && $order->refundableAmount() > 0,
+            // owners only (StableRole::REFUND)
+            'can_refund' => $order->isDeskSale() && $order->isPaid() && $order->refundableAmount() > 0
+                && (! $request->user('owner_api') instanceof User || $request->user('owner_api')->mayInStable($order->stable_id, StableRole::REFUND)),
         ];
     }
 

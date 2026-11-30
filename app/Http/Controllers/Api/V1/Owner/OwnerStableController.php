@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1\Owner;
 
 use App\Enums\StableBookingStatus;
+use App\Enums\StableRole;
 use App\Http\Controllers\Api\V1\Owner\Concerns\FindsOwnerStable;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\MoneyResource;
@@ -35,12 +36,14 @@ class OwnerStableController extends Controller
      * Today at my stable
      *
      * Today's bookings by time, how many past sessions still need marking, the next seven days'
-     * places, this month's money and the balance with us.
+     * places, this month's money and the balance with us. The money (`stable_share`, `commission`,
+     * `expenses`, `profit`, `balance`, `commission_rate`) is null for a team member who is not an owner.
      */
     public function show(Request $request, string $slug): JsonResponse
     {
         $stable = $this->ownerStable($request, $slug);
         $today = BookingSlot::today();
+        $money = $this->mayIn($request, $stable, StableRole::MONEY);
         $month = StableStatement::forPeriod($stable, 'this_month')->totals();
 
         $todays = OwnerBookingController::query($stable)
@@ -77,15 +80,18 @@ class OwnerStableController extends Controller
             'this_month' => [
                 'bookings' => $month['bookings'],
                 'riders' => $month['riders'],
-                'stable_share' => new MoneyResource($month['stable_share'] / 1000),
-                'commission' => new MoneyResource(($month['commission'] + $month['vat_on_commission']) / 1000),
-                ...$this->expenses($stable, 'this_month', $month['stable_share']),
+                /** @var MoneyResource|null */
+                'stable_share' => $money ? new MoneyResource($month['stable_share'] / 1000) : null,
+                /** @var MoneyResource|null */
+                'commission' => $money ? new MoneyResource(($month['commission'] + $month['vat_on_commission']) / 1000) : null,
+                ...($money ? $this->expenses($stable, 'this_month', $month['stable_share']) : ['expenses' => null, 'profit' => null]),
             ],
-            'balance' => $this->balance($stable),
+            /** @var array{amount: MoneyResource, direction: string, label: string}|null */
+            'balance' => $money ? $this->balance($stable) : null,
             /** Past pay-at-the-stable sessions not marked yet: they count in the money only once attended. */
             'unmarked_at_stable' => StableStatement::unmarkedAtStable($stable),
             /** @var string|null */
-            'commission_rate' => $stable->formatted_commission,
+            'commission_rate' => $money ? $stable->formatted_commission : null,
         ]);
     }
 
@@ -97,7 +103,7 @@ class OwnerStableController extends Controller
      */
     public function income(Request $request, string $slug): JsonResponse
     {
-        $stable = $this->ownerStable($request, $slug);
+        $stable = $this->ownerStable($request, $slug, StableRole::MONEY);
         $data = $request->validate([
             /** Defaults to this_month. */
             'period' => ['nullable', Rule::in(self::PERIODS)],

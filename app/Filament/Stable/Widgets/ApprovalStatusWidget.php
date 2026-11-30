@@ -2,8 +2,10 @@
 
 namespace App\Filament\Stable\Widgets;
 
+use App\Enums\StableRole;
 use App\Filament\Stable\Resources\StableOfferings\StableOfferingResource;
 use App\Filament\Stable\Resources\StableSchedules\StableScheduleResource;
+use App\Filament\Stable\Support\StableAccess;
 use App\Models\Stable;
 use Filament\Facades\Filament;
 use Filament\Widgets\Widget;
@@ -35,6 +37,7 @@ class ApprovalStatusWidget extends Widget
             'hasSchedules' => $stable->schedules()->exists(),
             'offeringsUrl' => StableOfferingResource::getUrl('index'),
             'schedulesUrl' => StableScheduleResource::getUrl('index'),
+            'showCommission' => StableAccess::may(StableRole::MONEY),
             'publicUrl' => $stable->isApproved() && $stable->is_active ? route('stables.show', $stable->slug) : null,
         ];
     }

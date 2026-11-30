@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Owner;
 
+use App\Enums\StableRole;
 use App\Http\Controllers\Api\V1\Owner\Concerns\FindsOwnerStable;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\MoneyResource;
@@ -36,7 +37,7 @@ class OwnerExpenseController extends Controller
      */
     public function index(Request $request, string $slug): JsonResponse
     {
-        $stable = $this->ownerStable($request, $slug);
+        $stable = $this->ownerStable($request, $slug, StableRole::MONEY);
         $data = $request->validate([
             /** Defaults to this_month. */
             'period' => ['nullable', Rule::in(OwnerStableController::PERIODS)],
@@ -83,7 +84,7 @@ class OwnerExpenseController extends Controller
      */
     public function store(Request $request, string $slug): JsonResponse
     {
-        $stable = $this->ownerStable($request, $slug);
+        $stable = $this->ownerStable($request, $slug, StableRole::MONEY);
         $data = $this->validated($request, $stable, creating: true);
 
         $expense = $stable->expenses()->create($this->columns($data, $request) + ['user_id' => $request->user('owner_api')->getKey()]);
@@ -99,7 +100,7 @@ class OwnerExpenseController extends Controller
      */
     public function update(Request $request, string $slug, int $id): OwnerExpenseResource
     {
-        $stable = $this->ownerStable($request, $slug);
+        $stable = $this->ownerStable($request, $slug, StableRole::MONEY);
         $expense = $stable->expenses()->findOrFail($id);
         $data = $this->validated($request, $stable, creating: false);
         $old = $expense->receipt;
@@ -121,7 +122,7 @@ class OwnerExpenseController extends Controller
     /** Delete an expense */
     public function destroy(Request $request, string $slug, int $id): Response
     {
-        $this->ownerStable($request, $slug)->expenses()->findOrFail($id)->delete();
+        $this->ownerStable($request, $slug, StableRole::MONEY)->expenses()->findOrFail($id)->delete();
 
         return response()->noContent();
     }
