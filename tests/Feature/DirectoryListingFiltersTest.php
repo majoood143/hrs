@@ -109,5 +109,12 @@ class DirectoryListingFiltersTest extends TestCase
             ->assertDontSee('data-board-filters', false);
 
         $this->get(route('clinics.index', ['view' => 'map']))->assertOk()->assertSee('data-places-map', false);
+
+        // a new filter keeps the map and the position
+        $page = $this->get(route('clinics.index', ['view' => 'map', 'sort' => 'nearest', 'lat' => 23.588, 'lng' => 58.383]))->getContent();
+        $form = (string) str($page)->between('data-board-filters', '</form>');
+        foreach (['view' => 'map', 'sort' => 'nearest', 'lat' => '23.588', 'lng' => '58.383'] as $name => $value) {
+            $this->assertStringContainsString("name=\"{$name}\" value=\"{$value}\"", $form);
+        }
     }
 }

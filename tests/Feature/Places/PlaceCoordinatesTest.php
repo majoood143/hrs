@@ -73,6 +73,21 @@ class PlaceCoordinatesTest extends TestCase
         $this->assertSame(22.0, $set->fresh()->latitude);
     }
 
+    public function test_the_command_reaches_every_place_past_a_page(): void
+    {
+        // more than one chunk (1000) of places without a pin: each one located leaves the "no pin" set
+        $rows = collect(range(1, 1005))->map(fn (int $n) => [
+            'en_name' => "Bulk {$n}", 'slug' => "bulk-{$n}", 'map_link' => 'https://maps.google.com/?q=23.5,58.5',
+            'is_active' => true, 'approval_status' => 'approved',
+        ])->all();
+        foreach (array_chunk($rows, 200) as $chunk) {
+            Stable::query()->insert($chunk);
+        }
+
+        $this->artisan('places:locate')->assertSuccessful();
+        $this->assertSame(0, Stable::query()->whereNull('latitude')->count());
+    }
+
     private function stable(?string $link): Stable
     {
         static $n = 0;

@@ -52,11 +52,18 @@ class MapLink
         return null;
     }
 
-    /** Where a short link lands (up to 5 redirects, read one by one), when that is a Google page. */
+    /**
+     * Where a short link lands (up to 5 redirects, read one by one), when every hop stays on Google:
+     * a hop elsewhere (an internal address, another site) is never requested.
+     */
     private static function follow(string $url): ?string
     {
         try {
             for ($hop = 0; $hop < 5; $hop++) {
+                if (! self::onGoogle($url)) {
+                    return null;
+                }
+
                 $location = Http::timeout(5)->withoutRedirecting()->head($url)->header('Location');
 
                 if ($location === '') {
@@ -69,8 +76,14 @@ class MapLink
             return null;
         }
 
+        return self::onGoogle($url) ? $url : null;
+    }
+
+    private static function onGoogle(string $url): bool
+    {
         $host = (string) parse_url($url, PHP_URL_HOST);
 
-        return $host === 'google.com' || str_ends_with($host, '.google.com') ? $url : null;
+        return parse_url($url, PHP_URL_SCHEME) === 'https'
+            && (in_array($host, [...self::SHORT_HOSTS, 'google.com'], true) || str_ends_with($host, '.google.com'));
     }
 }

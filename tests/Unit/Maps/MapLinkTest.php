@@ -53,6 +53,18 @@ class MapLinkTest extends TestCase
         $this->assertNull(MapLink::coordinates('https://maps.app.goo.gl/abc'));
     }
 
+    public function test_a_redirect_is_never_followed_off_google(): void
+    {
+        Http::fake([
+            'maps.app.goo.gl/*' => Http::response('', 302, ['Location' => 'http://127.0.0.1/internal']),
+            '127.0.0.1/*' => Http::response('', 302, ['Location' => 'https://www.google.com/maps/@23.6,58.2,15z']),
+        ]);
+
+        $this->assertNull(MapLink::coordinates('https://maps.app.goo.gl/abc'));
+        // the internal address was never asked
+        Http::assertNotSent(fn ($request) => str_contains($request->url(), '127.0.0.1'));
+    }
+
     public function test_a_short_link_that_fails_gives_nothing(): void
     {
         Http::fake(fn () => throw new ConnectionException('timeout'));

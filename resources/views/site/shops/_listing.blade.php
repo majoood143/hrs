@@ -71,6 +71,7 @@
     </div>
 
     <form method="GET" action="{{ request()->url() }}" data-board-filters class="mt-10">
+        @include('site.places._kept-inputs')
         <div class="mt-3 flex justify-center gap-2 md:hidden">
             <button type="button" data-board-drawer-toggle class="btn-warm-outline !px-5 !py-2 text-sm">
                 {{ __('shops.filters_button') }}{{ $hasFilters ? ' · ' . count($chips) : '' }}

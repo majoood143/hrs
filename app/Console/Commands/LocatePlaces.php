@@ -25,6 +25,8 @@ class LocatePlaces extends Command
                 ->whereNotNull('map_link')
                 ->where('map_link', '!=', '')
                 ->when(! $this->option('force'), fn ($q) => $q->whereNull('latitude'))
+                // by id, not by page: each place located leaves the "no pin" set, which would shift the pages
+                ->lazyById()
                 ->each(function (Model $place) use (&$found) {
                     $place->locateFromMapLink();
                     $found += $place->latitude !== null ? 1 : 0;
