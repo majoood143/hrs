@@ -102,6 +102,7 @@ return [
         'booking_cancelled' => 'أُلغي الحجز',
         'package_activated' => 'اشترى باقة حصص',
         'auction_viewed' => 'شاهد حصانًا في مزاد',
+        'near_me_used' => 'رتّب الأماكن حسب القرب ("الأقرب إليّ")',
         'auction_registered' => 'سجّل في مزاد',
         'bid_placed' => 'قدّم مزايدة',
         'lot_won' => 'فاز بحصان في مزاد',

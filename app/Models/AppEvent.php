@@ -29,7 +29,7 @@ class AppEvent extends Model
         'listing_viewed', 'filter_applied', 'contact_tapped', 'shared',
         'saved_search_created', 'ad_clicked', 'video_played', 'booking_started',
         'announcement_shown', 'announcement_clicked', 'announcement_dismissed',
-        'auction_viewed', 'push_permission',
+        'auction_viewed', 'push_permission', 'near_me_used',
     ];
 
     /** Recorded by the server only (the app cannot claim them). */
