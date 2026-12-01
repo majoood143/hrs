@@ -77,6 +77,13 @@ return [
         'dressage' => 'Dressage',
         'other' => 'Other',
     ],
+    // racing insights on the profile (the racing club's all-season statistics)
+    'insights_title' => 'Racing insights',
+    'insights_body' => 'All seasons, from the racing club\'s jockey statistics.',
+    'insights_rank' => 'Rank',
+    'insights_runs' => 'Rides',
+    'insights_wins' => 'Wins',
+    'insights_win_rate' => 'Win rate',
     'activate' => 'Activate',
     'deactivate' => 'Deactivate',
     'status_now' => 'Status changed to: :status',

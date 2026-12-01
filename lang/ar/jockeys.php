@@ -77,6 +77,13 @@ return [
         'dressage' => 'الترويض',
         'other' => 'أخرى',
     ],
+    // racing insights on the profile (the racing club's all-season statistics)
+    'insights_title' => 'إحصاءات السباقات',
+    'insights_body' => 'كل المواسم، من إحصاءات الفرسان في نادي السباقات.',
+    'insights_rank' => 'الترتيب',
+    'insights_runs' => 'المشاركات',
+    'insights_wins' => 'الانتصارات',
+    'insights_win_rate' => 'نسبة الفوز',
     'activate' => 'تفعيل',
     'deactivate' => 'إلغاء التفعيل',
     'status_now' => 'تم تغيير الحالة إلى: :status',

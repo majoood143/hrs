@@ -25,18 +25,7 @@
                     <div class="mt-8 card-warm p-5">
                         <h2 class="font-display text-xl font-semibold text-warm-900">{{ __('trainers.tabs.racing') }}</h2>
                         <p class="mt-2 text-sm text-warm-900/70">{{ __('trainers.racing_record_body') }}</p>
-                        @if($stats = $trainer->racingStats())
-                            <p class="mt-4 text-xs font-bold uppercase tracking-wide text-warm-600">{{ __('trainers.insights_title') }}</p>
-                            <dl class="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                                @foreach(['rank' => '#'.$stats['rank'], 'runs' => $stats['runs'], 'wins' => $stats['wins'], 'win_rate' => $stats['win_rate'].'%'] as $key => $value)
-                                    <div class="rounded-2xl bg-warm-50 p-3 text-center">
-                                        <dt class="text-xs text-warm-900/60">{{ __('trainers.insights_'.$key) }}</dt>
-                                        <dd class="mt-1 font-display text-2xl font-semibold text-warm-900" dir="ltr">{{ $value }}</dd>
-                                    </div>
-                                @endforeach
-                            </dl>
-                            <p class="mt-2 text-xs text-warm-900/50">{{ __('trainers.insights_body') }}</p>
-                        @endif
+                        @include('site.racing._person_stats', ['stats' => $trainer->racingStats(), 'lang' => 'trainers'])
                         <a href="{{ route('racing.profile', ['entity' => 'trainer', 'id' => $trainer->verified_racing_id]) }}" class="btn-warm mt-4 inline-flex">
                             {{ __('trainers.racing_record_link') }}
                         </a>

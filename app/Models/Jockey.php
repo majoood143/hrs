@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasRacingStats;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,10 +11,15 @@ use Illuminate\Support\Facades\Storage;
 /**
  * A jockey or rider in the app's directory (posted from the app like farriers, or added by an admin).
  * Their racing record is not copied: `racing_jockey_id` points at the racing club's profile, read
- * live through RacingClient, and is shown only once an admin ticked `racing_verified`.
+ * live through RacingClient, and is shown (with racingStats()) only once an admin ticked `racing_verified`.
  */
 class Jockey extends Model
 {
+    use HasRacingStats;
+
+    /** RacingClient::people() list the stats come from. */
+    public const RACING_ENTITY = 'jockey';
+
     public const TYPES = ['flat_racing', 'endurance', 'show_jumping', 'dressage', 'other'];
 
     public const STATUSES = ['active', 'inactive', 'pending'];

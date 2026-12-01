@@ -25,6 +25,7 @@
                     <div class="mt-8 card-warm p-5">
                         <h2 class="font-display text-xl font-semibold text-warm-900">{{ __('jockeys.tabs.racing') }}</h2>
                         <p class="mt-2 text-sm text-warm-900/70">{{ __('jockeys.racing_record_body') }}</p>
+                        @include('site.racing._person_stats', ['stats' => $jockey->racingStats(), 'lang' => 'jockeys'])
                         <a href="{{ route('racing.profile', ['entity' => 'jockey', 'id' => $jockey->verified_racing_id]) }}" class="btn-warm mt-4 inline-flex">
                             {{ __('jockeys.racing_record_link') }}
                         </a>

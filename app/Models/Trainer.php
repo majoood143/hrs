@@ -2,8 +2,7 @@
 
 namespace App\Models;
 
-use App\Services\Racing\RacingClient;
-use App\Services\Racing\RacingUnavailableException;
+use App\Models\Concerns\HasRacingStats;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,6 +15,11 @@ use Illuminate\Support\Facades\Storage;
  */
 class Trainer extends Model
 {
+    use HasRacingStats;
+
+    /** RacingClient::people() list the stats come from. */
+    public const RACING_ENTITY = 'trainer';
+
     public const TYPES = ['flat_racing', 'endurance', 'show_jumping', 'dressage', 'other'];
 
     public const STATUSES = ['active', 'inactive', 'pending'];
@@ -90,32 +94,6 @@ class Trainer extends Model
     public function getVerifiedRacingIdAttribute(): ?int
     {
         return $this->racing_verified ? $this->racing_trainer_id : null;
-    }
-
-    /**
-     * Their all-season numbers from the racing club's trainer statistics (cached, kept warm by
-     * `racing:warm`), once the profile is verified; null when unverified, not in the list or the source is down.
-     *
-     * @return ?array{rank: int, runs: int, wins: int, win_rate: int}
-     */
-    public function racingStats(): ?array
-    {
-        if ($this->verified_racing_id === null) {
-            return null;
-        }
-
-        try {
-            $row = collect(app(RacingClient::class)->people('trainer', app()->getLocale()))->firstWhere('id', $this->verified_racing_id);
-        } catch (RacingUnavailableException) {
-            return null;
-        }
-
-        return $row === null ? null : [
-            'rank' => $row['rank'],
-            'runs' => $row['runs'],
-            'wins' => $row['wins'],
-            'win_rate' => $row['runs'] > 0 ? (int) round($row['wins'] * 100 / $row['runs']) : 0,
-        ];
     }
 
     public function getNameAttribute(): string

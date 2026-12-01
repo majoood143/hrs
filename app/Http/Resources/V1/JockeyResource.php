@@ -35,6 +35,13 @@ class JockeyResource extends JsonResource
             'contact_number' => (string) $this->contact_number,
             /** Their racing club profile (`racing/jockey/{id}`), once an admin checked it; else null. */
             'racing_jockey_id' => $this->verified_racing_id,
+            /**
+             * All-season numbers from the racing club (rank among jockeys, rides, wins, win rate in %);
+             * detail only, null on lists, when unverified or while the racing source is down.
+             *
+             * @var array{rank: int, runs: int, wins: int, win_rate: int}|null
+             */
+            'racing_stats' => $this->when($request->route('id') !== null, fn () => $this->racingStats(), null),
             'views_count' => (int) $this->views_count,
             'created_at' => $this->created_at?->toIso8601String(),
             /** The jockey's page on the website, for sharing. */

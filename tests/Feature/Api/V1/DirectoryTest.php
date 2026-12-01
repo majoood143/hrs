@@ -77,6 +77,11 @@ class DirectoryTest extends TestCase
             ->assertJsonPath('data.region.name', 'مسقط')
             ->assertJsonPath('data.share_url', route('jockeys.show', $flat));
 
+        Cache::put('racing:people:jockey:en', [['id' => 88, 'name' => 'SAID', 'rank' => 5, 'wins' => 7, 'runs' => 40]]);
+        $this->getJson('/api/v1/jockeys')->assertJsonPath('data.0.racing_stats', null);
+        $this->getJson("/api/v1/jockeys/{$both}")->assertJsonPath('data.racing_stats', ['rank' => 5, 'runs' => 40, 'wins' => 7, 'win_rate' => 18]);
+        $this->getJson("/api/v1/jockeys/{$flat}")->assertJsonPath('data.racing_stats', null);
+
         $this->getJson('/api/v1/jockeys/'.($both + 1))->assertNotFound();
     }
 

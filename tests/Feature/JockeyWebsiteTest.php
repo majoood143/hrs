@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Events\PublicPostSubmitted;
 use App\Models\Jockey;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Tests\Concerns\PreparesMobileApi;
@@ -55,16 +56,21 @@ class JockeyWebsiteTest extends TestCase
     public function test_a_jockey_page_links_the_racing_record_only_once_checked(): void
     {
         $checked = $this->jockey(['en_name' => 'Hamed', 'racing_jockey_id' => 77, 'racing_verified' => true]);
+        Cache::put('racing:people:jockey:en', [['id' => 77, 'name' => 'HAMED', 'rank' => 2, 'wins' => 15, 'runs' => 60]]);
         $unchecked = $this->jockey(['en_name' => 'Said', 'racing_jockey_id' => 88]);
 
         $this->get(route('jockeys.show', $checked))
             ->assertOk()
             ->assertSee('Hamed')
-            ->assertSee(route('racing.profile', ['entity' => 'jockey', 'id' => 77]));
+            ->assertSee(route('racing.profile', ['entity' => 'jockey', 'id' => 77]))
+            ->assertSee(__('jockeys.insights_title'))
+            ->assertSee('#2')
+            ->assertSee('25%');
 
         $this->get(route('jockeys.show', $unchecked))
             ->assertOk()
-            ->assertDontSee(route('racing.profile', ['entity' => 'jockey', 'id' => 88]));
+            ->assertDontSee(route('racing.profile', ['entity' => 'jockey', 'id' => 88]))
+            ->assertDontSee(__('jockeys.insights_title'));
 
         $this->assertSame(1, $checked->fresh()->views_count);
         $this->get(route('jockeys.show', $this->jockey(['status' => 'pending'])))->assertNotFound();
