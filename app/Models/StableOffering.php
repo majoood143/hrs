@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasRichDescription;
 use App\Models\Concerns\LogsStableActivity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -17,7 +18,7 @@ use Illuminate\Support\Facades\Storage;
  */
 class StableOffering extends Model
 {
-    use LogsStableActivity;
+    use HasRichDescription, LogsStableActivity;
 
     protected $fillable = [
         'stable_id',

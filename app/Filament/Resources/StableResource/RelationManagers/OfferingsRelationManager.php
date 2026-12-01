@@ -2,9 +2,16 @@
 
 namespace App\Filament\Resources\StableResource\RelationManagers;
 
+use App\Filament\RichEditor\TextDirectionPlugin;
+use App\Models\Concerns\HasRichDescription;
 use App\Models\SiteSetting;
 use App\Models\StableOffering;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\RichEditor\RichContentRenderer;
+use Filament\Infolists\Components\ImageEntry;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -31,6 +38,39 @@ class OfferingsRelationManager extends RelationManager
         return true;
     }
 
+    public function infolist(Schema $schema): Schema
+    {
+        return $schema
+            ->columns(1)
+            ->components([
+                ImageEntry::make('photo')
+                    ->hiddenLabel()
+                    ->disk('public')
+                    ->imageHeight(200)
+                    ->visible(fn (StableOffering $record) => filled($record->photo)),
+                TextEntry::make('service.name')
+                    ->label(__('stable_panel.fields.type')),
+                self::description('en_description', __('stable_panel.fields.en_description')),
+                self::description('ar_description', __('stable_panel.fields.ar_description'))
+                    ->extraAttributes(['dir' => 'rtl']),
+            ]);
+    }
+
+    /** One language's rich description, sanitized the way the website shows it. */
+    private static function description(string $field, string $label): TextEntry
+    {
+        return TextEntry::make($field)
+            ->label($label)
+            ->state(function (StableOffering $record) use ($field) {
+                $html = HasRichDescription::descriptionAsHtml($record->{$field});
+
+                return $html === null ? null : RichContentRenderer::make($html)->plugins([TextDirectionPlugin::make()])->toHtml();
+            })
+            ->html()
+            ->prose()
+            ->placeholder('—');
+    }
+
     public function table(Table $table): Table
     {
         return $table
@@ -51,6 +91,10 @@ class OfferingsRelationManager extends RelationManager
                 IconColumn::make('is_active')
                     ->label(__('admin_stable.offerings.active'))
                     ->boolean(),
+            ])
+            ->recordActions([
+                ViewAction::make()
+                    ->modalHeading(fn (StableOffering $record) => $record->name),
             ]);
     }
 }

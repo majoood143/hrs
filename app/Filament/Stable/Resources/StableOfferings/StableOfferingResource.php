@@ -5,6 +5,7 @@ namespace App\Filament\Stable\Resources\StableOfferings;
 use App\Filament\Stable\Resources\StableOfferings\Pages\CreateStableOffering;
 use App\Filament\Stable\Resources\StableOfferings\Pages\EditStableOffering;
 use App\Filament\Stable\Resources\StableOfferings\Pages\ListStableOfferings;
+use App\Filament\Support\PlaceFormFields;
 use App\Models\SiteSetting;
 use App\Models\StableOffering;
 use App\Models\StableService;
@@ -13,7 +14,6 @@ use Filament\Actions\EditAction;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
@@ -82,6 +82,7 @@ class StableOfferingResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema
+            ->columns(1)
             ->components([
                 Section::make(__('stable_panel.offerings.sections.details'))
                     ->icon('heroicon-o-information-circle')
@@ -110,20 +111,17 @@ class StableOfferingResource extends Resource
                             ->required()
                             ->maxLength(255)
                             ->extraInputAttributes(['dir' => 'rtl']),
-                        Textarea::make('en_description')
-                            ->label(__('stable_panel.fields.en_description'))
-                            ->placeholder(__('stable_panel.placeholders.en_description'))
-                            ->rows(4),
-                        Textarea::make('ar_description')
-                            ->label(__('stable_panel.fields.ar_description'))
-                            ->placeholder(__('stable_panel.placeholders.ar_description'))
-                            ->rows(4)
-                            ->extraInputAttributes(['dir' => 'rtl']),
+                        ...array_map(
+                            fn ($field) => $field->placeholder(__('stable_panel.placeholders.'.$field->getName())),
+                            PlaceFormFields::descriptions(__('stable_panel.fields.en_description'), __('stable_panel.fields.ar_description')),
+                        ),
                         FileUpload::make('photo')
                             ->label(__('stable_panel.fields.photo'))
                             ->image()
                             ->disk('public')
                             ->directory('stables/offerings')
+                            ->maxSize(4096)
+                            ->imageEditor()
                             ->columnSpanFull(),
                     ]),
                 Section::make(__('stable_panel.offerings.sections.places'))

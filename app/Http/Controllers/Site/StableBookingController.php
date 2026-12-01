@@ -110,7 +110,7 @@ class StableBookingController extends Controller
             'slots' => $byDate->get($date, collect()),
             'quote' => $this->pricing->quote($offering, $riders, $stable),
             'seoTitle' => $offering->name.' — '.$stable->name.' — '.SiteSetting::siteName(),
-            'seoDescription' => $offering->description,
+            'seoDescription' => $offering->descriptionText(),
             'seoImage' => $offering->photo_url ?? $stable->cover_photo_url,
         ]);
     }

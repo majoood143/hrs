@@ -438,5 +438,6 @@ return [
         'mobile-app_services' => 'Landscape, at least 1200 px wide',
         'stables_horses' => 'Square, at least 600 × 600 px',
         'stables_trainers' => 'Square, 400 × 400 px (shown in a circle)',
+        'stables_offerings' => 'Landscape, 1600 × 900 px (16:9)',
     ],
 ];

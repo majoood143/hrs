@@ -23,7 +23,7 @@ class OfferingResource extends JsonResource
             'id' => (int) $offering->id,
             'name' => (string) $offering->name,
             /** @var string|null */
-            'description' => $offering->description,
+            'description' => $offering->descriptionText(),
             /** The admin stable service it is booked under. */
             'type' => $offering->service ? OptionResource::of((string) $offering->service->id, $offering->service->name) : null,
             /** @var string|null */

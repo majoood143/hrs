@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\StableBookingStatus;
 use App\Filament\Resources\ServiceOrderResource\Pages\ViewServiceOrder;
 use App\Filament\Resources\StableResource\Pages\ViewStable;
+use App\Filament\Resources\StableResource\RelationManagers\OfferingsRelationManager;
 use App\Filament\Resources\StableResource\RelationManagers\PaymentAccountsRelationManager;
 use App\Filament\Stable\Pages\BookingSettings;
 use App\Filament\Stable\Resources\StableBookings\Pages\ListStableBookings;
@@ -176,6 +177,26 @@ class StableBookingPanelsTest extends TestCase
         $this->assertTrue($account->refresh()->isApproved());
         $this->assertSame($account->id, $this->stable->refresh()->activePaymentAccount()?->id);
         Queue::assertPushed(SendStableEmail::class, fn (SendStableEmail $job) => $job->to === 'owner@example.com' && $job->type === 'stable_keys_approved');
+    }
+
+    public function test_admins_view_an_offerings_rich_descriptions(): void
+    {
+        $offering = $this->slot->offering;
+        $offering->forceFill([
+            'en_description' => '<p><strong>Beginner</strong> lesson</p><script>alert(1)</script>',
+            'ar_description' => "درس للمبتدئين\n\nسطر ثان",
+        ])->save();
+
+        Gate::before(fn () => true);
+        $this->actingAs($this->makeAdminUser());
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        Livewire::test(OfferingsRelationManager::class, ['ownerRecord' => $this->stable, 'pageClass' => ViewStable::class])
+            ->assertOk()
+            ->mountTableAction('view', $offering)
+            ->assertMountedActionModalSeeHtml('<strong>Beginner</strong>')
+            ->assertMountedActionModalDontSeeHtml('<script>alert(1)')
+            ->assertMountedActionModalSeeHtml('<p>درس للمبتدئين</p>');
     }
 
     public function test_the_admin_order_page_shows_the_booking(): void

@@ -27,8 +27,8 @@
                     <img src="{{ $offering->photo_url }}" alt="" class="mt-6 h-64 w-full rounded-3xl object-cover">
                 @endif
 
-                @if($offering->description)
-                    <p class="mt-6 whitespace-pre-line text-sm leading-relaxed text-warm-900/80">{{ $offering->description }}</p>
+                @if($description = $offering->descriptionHtml())
+                    <div class="prose prose-sm mt-6 max-w-none text-warm-900/80">{!! $description !!}</div>
                 @endif
 
                 @if(session('error'))
