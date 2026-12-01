@@ -6,6 +6,7 @@ use App\Filament\Resources\FarrierResource;
 use App\Filament\Resources\HorseSalePostResource;
 use App\Filament\Resources\JockeyResource;
 use App\Filament\Resources\ToolSalePostResource;
+use App\Filament\Resources\TrainerResource;
 use App\Filament\Resources\TransferPostResource;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -29,6 +30,7 @@ class ContentReport extends Model
         'farriers' => [Farrier::class, FarrierResource::class],
         'transfer-board' => [TransferPost::class, TransferPostResource::class],
         'jockeys' => [Jockey::class, JockeyResource::class],
+        'trainers' => [Trainer::class, TrainerResource::class],
     ];
 
     protected $fillable = ['section', 'post_id', 'reason', 'details', 'ip', 'install_id', 'status'];

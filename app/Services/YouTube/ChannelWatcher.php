@@ -24,6 +24,8 @@ use Throwable;
  * hidden for an admin to publish). Not a scheduled or live one (added once it has ended), nor one
  * the channel does not allow on other sites: those stay in the inbox. Without the API's answer
  * on embedding, a video is added hidden even on a "publish" channel.
+ *
+ * The WhatsApp groups get a video only once it shows on the website (GroupVideoSender).
  */
 class ChannelWatcher
 {
@@ -93,6 +95,8 @@ class ChannelWatcher
         ])->save();
 
         $alerted = $toAlert->isEmpty() ? 0 : $this->alert($channel, $toAlert);
+        // the ones showing on the website now (auto-published, or an ended stream just added)
+        app(GroupVideoSender::class)->send();
 
         return ['checked' => true, 'found' => count($fresh), 'added' => $added, 'alerted' => $alerted, 'error' => $error];
     }
@@ -169,13 +173,13 @@ class ChannelWatcher
         $recipients = WhatsAppSettings::recipients();
         $groups = WhatsAppSettings::groups(NewYouTubeVideoAlert::TYPE);
 
+        // notified_at also lets GroupVideoSender send the groups once the video is on the website
         if ($recipients === [] && $groups === []) {
             return 0;
         }
 
         try {
             $message = NewYouTubeVideoAlert::message($channel, $videos);
-            $public = NewYouTubeVideoAlert::message($channel, $videos, public: true);
         } catch (Throwable $e) {
             // the videos are in the inbox either way
             report($e);
@@ -185,10 +189,6 @@ class ChannelWatcher
 
         foreach ($recipients as $phone) {
             SendWhatsAppMessage::dispatch($phone, $message, 'new_'.NewYouTubeVideoAlert::TYPE);
-        }
-
-        foreach ($groups as $group) {
-            SendWhatsAppMessage::dispatch($group, $public, 'new_'.NewYouTubeVideoAlert::TYPE);
         }
 
         YouTubeChannelVideo::query()->whereKey($videos->modelKeys())->update(['notified_at' => now()]);

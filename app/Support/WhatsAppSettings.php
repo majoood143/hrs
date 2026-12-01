@@ -13,10 +13,10 @@ use App\Models\SiteSetting;
 final class WhatsAppSettings
 {
     /** Alert types that can be switched on/off one by one; all on until an admin says otherwise. */
-    public const ALERTS = ['transfer_post', 'horse_sale_post', 'tool_sale_post', 'farrier', 'jockey', 'stable_registration', 'youtube_video', 'race_result', 'booking_ticket', 'stable_sales_report', 'refund_due', 'auction_messages', 'auction_application', 'auction_registration'];
+    public const ALERTS = ['transfer_post', 'horse_sale_post', 'tool_sale_post', 'farrier', 'jockey', 'trainer', 'stable_registration', 'youtube_video', 'race_result', 'booking_ticket', 'stable_sales_report', 'refund_due', 'auction_messages', 'auction_application', 'auction_registration'];
 
     /** The alerts a WhatsApp group can get: public news only, sent without admin links. */
-    public const GROUP_ALERTS = ['transfer_post', 'horse_sale_post', 'tool_sale_post', 'farrier', 'jockey', 'youtube_video', 'race_result'];
+    public const GROUP_ALERTS = ['transfer_post', 'horse_sale_post', 'tool_sale_post', 'farrier', 'jockey', 'trainer', 'youtube_video', 'race_result'];
 
     public static function enabled(): bool
     {

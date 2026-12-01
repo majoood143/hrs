@@ -35,6 +35,7 @@ use App\Http\Controllers\Site\StableBookingController;
 use App\Http\Controllers\Site\StableController;
 use App\Http\Controllers\Site\StallionController;
 use App\Http\Controllers\Site\ToolSaleController;
+use App\Http\Controllers\Site\TrainerController;
 use App\Http\Controllers\Site\TransferBoardController;
 use App\Http\Controllers\Site\VideoLibraryController;
 use App\Models\CmsPage;
@@ -94,6 +95,10 @@ Route::get('/jockeys', [JockeyController::class, 'index'])->name('jockeys.index'
 Route::get('/jockeys/post', [JockeyController::class, 'create'])->name('jockeys.create');
 Route::post('/jockeys/post', [JockeyController::class, 'store'])->middleware('throttle:10,1')->name('jockeys.store');
 Route::get('/jockeys/{jockey}', [JockeyController::class, 'show'])->whereNumber('jockey')->name('jockeys.show');
+Route::get('/trainers', [TrainerController::class, 'index'])->name('trainers.index');
+Route::get('/trainers/post', [TrainerController::class, 'create'])->name('trainers.create');
+Route::post('/trainers/post', [TrainerController::class, 'store'])->middleware('throttle:10,1')->name('trainers.store');
+Route::get('/trainers/{trainer}', [TrainerController::class, 'show'])->whereNumber('trainer')->name('trainers.show');
 
 Route::get('/stallions', [StallionController::class, 'index'])->name('stallions.index');
 Route::get('/stallions/{stallion}', [StallionController::class, 'show'])->whereNumber('stallion')->name('stallions.show');

@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\Api\V1;
 
+use App\Services\Racing\RacingClient;
+use App\Services\Racing\RacingUnavailableException;
+use Illuminate\Support\Facades\Cache;
 use Tests\Concerns\PreparesMobileApi;
 use Tests\Concerns\PreparesMobileApiDirectory;
 use Tests\TestCase;
@@ -75,6 +78,53 @@ class DirectoryTest extends TestCase
             ->assertJsonPath('data.share_url', route('jockeys.show', $flat));
 
         $this->getJson('/api/v1/jockeys/'.($both + 1))->assertNotFound();
+    }
+
+    public function test_trainers_list_filter_and_show_racing_stats_only_once_checked(): void
+    {
+        $flat = $this->trainer(['en_name' => 'Nasser', 'types' => json_encode(['flat_racing']), 'racing_trainer_id' => 77]);
+        $verified = $this->trainer(['en_name' => 'Said', 'types' => json_encode(['endurance', 'flat_racing']), 'racing_trainer_id' => 88, 'racing_verified' => true]);
+        $this->trainer(['en_name' => 'Waiting', 'status' => 'pending']);
+        Cache::put('racing:people:trainer:en', [
+            ['id' => 77, 'name' => 'NASSER', 'rank' => 3, 'wins' => 9, 'runs' => 30],
+            ['id' => 88, 'name' => 'SAID', 'rank' => 1, 'wins' => 25, 'runs' => 80],
+        ]);
+
+        $this->getJson('/api/v1/trainers')
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.name', 'Said')
+            ->assertJsonPath('data.0.racing_trainer_id', 88)
+            ->assertJsonPath('data.0.racing_stats', null)
+            ->assertJsonPath('data.1.racing_trainer_id', null);
+
+        $this->assertSame([$verified], $this->getJson('/api/v1/trainers?type=endurance')->json('data.*.id'));
+        $this->getJson('/api/v1/trainers?type=polo')->assertUnprocessable();
+
+        $this->getJson("/api/v1/trainers/{$verified}")
+            ->assertOk()
+            ->assertJsonPath('data.racing_stats', ['rank' => 1, 'runs' => 80, 'wins' => 25, 'win_rate' => 31])
+            ->assertJsonPath('data.share_url', route('trainers.show', $verified));
+
+        // unverified: the claimed profile's numbers stay hidden
+        $this->getJson("/api/v1/trainers/{$flat}", ['Accept-Language' => 'ar'])
+            ->assertOk()
+            ->assertJsonPath('data.name', 'ناصر')
+            ->assertJsonPath('data.types.0.label', 'سباقات السرعة')
+            ->assertJsonPath('data.racing_stats', null);
+
+        $this->getJson('/api/v1/trainers/'.($verified + 1))->assertNotFound();
+    }
+
+    public function test_a_trainer_page_still_loads_without_stats_while_the_racing_source_is_down(): void
+    {
+        $id = $this->trainer(['en_name' => 'Said', 'racing_trainer_id' => 88, 'racing_verified' => true]);
+        $this->mock(RacingClient::class)->shouldReceive('people')->andThrow(new RacingUnavailableException('down'));
+
+        $this->getJson("/api/v1/trainers/{$id}")
+            ->assertOk()
+            ->assertJsonPath('data.racing_trainer_id', 88)
+            ->assertJsonPath('data.racing_stats', null);
     }
 
     public function test_the_transfer_board_hides_past_dates_and_filters_like_the_website(): void
@@ -248,6 +298,14 @@ class DirectoryTest extends TestCase
     {
         return $this->row('jockeys', $values + [
             'ar_name' => 'حامد', 'types' => json_encode(['other']), 'country_id' => $this->ids['oman'], 'region_id' => $this->ids['muscat'],
+            'city_id' => $this->ids['seeb'], 'contact_number' => '99887766', 'status' => 'active',
+        ]);
+    }
+
+    private function trainer(array $values): int
+    {
+        return $this->row('trainers', $values + [
+            'ar_name' => 'ناصر', 'types' => json_encode(['other']), 'country_id' => $this->ids['oman'], 'region_id' => $this->ids['muscat'],
             'city_id' => $this->ids['seeb'], 'contact_number' => '99887766', 'status' => 'active',
         ]);
     }

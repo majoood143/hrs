@@ -106,5 +106,9 @@ return [
         'auction_registered' => 'سجّل في مزاد',
         'bid_placed' => 'قدّم مزايدة',
         'lot_won' => 'فاز بحصان في مزاد',
+        'announcement_shown' => 'شاهد إعلانًا من الإدارة',
+        'announcement_clicked' => 'ضغط زر إعلان من الإدارة',
+        'announcement_dismissed' => 'أغلق إعلانًا من الإدارة',
+        'push_permission' => 'سمح بالإشعارات أو رفضها',
     ],
 ];

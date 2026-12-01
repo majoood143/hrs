@@ -187,16 +187,26 @@
                     const root = document.getElementById(@json($uid));
                     const overlay = root.querySelector('[data-game-overlay]');
                     const frame = root.querySelector('[data-game-frame]');
+                    const closeButton = root.querySelector('[data-game-close]');
                     root.querySelector('[data-game-open]').addEventListener('click', (event) => {
+                        closeButton.hidden = false;
                         frame.src = event.currentTarget.dataset.gameOpen;
                         overlay.hidden = false;
                         document.documentElement.classList.add('overflow-hidden');
                     });
                     // the board, the races left and the rank are the server's: read them again
-                    root.querySelector('[data-game-close]').addEventListener('click', () => {
+                    const close = () => {
                         frame.src = 'about:blank';
                         location.hash = @json($uid);
                         location.reload();
+                    };
+                    closeButton.addEventListener('click', close);
+                    // the game has its own Close (menu, pause, results); this one stays only until it loads,
+                    // so it never covers the game's corner buttons on a phone
+                    window.addEventListener('message', (event) => {
+                        if (event.origin !== location.origin || event.source !== frame.contentWindow) return;
+                        if (event.data?.type === 'muhra-game:ready') closeButton.hidden = true;
+                        if (event.data?.type === 'muhra-game:close') close();
                     });
                 })();
             </script>

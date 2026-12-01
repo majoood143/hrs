@@ -6,6 +6,7 @@ use App\Services\PublicPosts\FarrierCreator;
 use App\Services\PublicPosts\HorseSalePostCreator;
 use App\Services\PublicPosts\JockeyCreator;
 use App\Services\PublicPosts\ToolSalePostCreator;
+use App\Services\PublicPosts\TrainerCreator;
 use App\Services\PublicPosts\TransferPostCreator;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Debug\ExceptionHandler;
@@ -103,7 +104,7 @@ class ArabicErrorMessagesTest extends TestCase
         app()->setLocale('ar');
         $names = trans('validation.attributes');
 
-        foreach ([HorseSalePostCreator::class, ToolSalePostCreator::class, FarrierCreator::class, JockeyCreator::class, TransferPostCreator::class] as $creator) {
+        foreach ([HorseSalePostCreator::class, ToolSalePostCreator::class, FarrierCreator::class, JockeyCreator::class, TrainerCreator::class, TransferPostCreator::class] as $creator) {
             $creator = app($creator);
 
             foreach (array_keys($creator->rules()) as $field) {

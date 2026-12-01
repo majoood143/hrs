@@ -75,6 +75,7 @@ class YouTubeChannelsTest extends TestCase
 
         (require database_path('migrations/2026_10_18_000001_create_youtube_channel_tables.php'))->up();
         (require database_path('migrations/2026_10_23_000001_add_automation_to_youtube_channels.php'))->up();
+        (require database_path('migrations/2026_12_01_000001_add_group_sent_at_to_youtube_channel_videos.php'))->up();
 
         $this->folderId = DB::table('video_folders')->insertGetId([
             'name' => json_encode(['en' => 'Races', 'ar' => 'السباقات']), 'slug' => 'races',
@@ -494,23 +495,59 @@ class YouTubeChannelsTest extends TestCase
         });
     }
 
-    public function test_a_group_gets_the_new_videos_without_admin_links(): void
+    public function test_a_group_gets_a_video_once_it_shows_on_the_website_with_that_tagged_link_and_no_youtube_one(): void
     {
         Queue::fake();
         $this->alertsOn(['whatsapp.recipients' => [], 'whatsapp.groups' => [['name' => 'Fans', 'jid' => '120363000000000001@g.us', 'alerts' => ['youtube_video']]]]);
         $this->fakeYouTube(self::feed([['vid00000003', 'Final race']]), ['vid00000003' => []]);
 
+        // in the inbox only: nothing to send the group to yet
         app(ChannelWatcher::class)->check($this->watchedChannel());
+        Queue::assertNothingPushed();
+
+        // an admin adds it to the library, hidden, then publishes it
+        $entry = YouTubeChannelVideo::query()->where('youtube_id', 'vid00000003')->sole();
+        $entry->addToLibrary(publish: false);
+        $this->artisan('youtube:send-to-groups')->assertSuccessful();
+        Queue::assertNothingPushed();
+
+        $entry->libraryVideo->update(['is_active' => true]);
+        $this->artisan('youtube:send-to-groups')->assertSuccessful();
+        $this->artisan('youtube:send-to-groups')->assertSuccessful();
 
         Queue::assertPushed(SendWhatsAppMessage::class, 1);
-        Queue::assertPushed(SendWhatsAppMessage::class, function (SendWhatsAppMessage $job) {
+        Queue::assertPushed(SendWhatsAppMessage::class, function (SendWhatsAppMessage $job) use ($entry) {
             [$en, $ar] = explode(BilingualMessage::DIVIDER, $job->message);
+            $page = route('video-library.show', $entry->libraryVideo->slug).'?utm_source=whatsapp&utm_medium=group&utm_campaign=youtube_video';
 
             return $job->to === '120363000000000001@g.us'
-                && str_contains($en, 'https://youtu.be/vid00000003')
-                && str_contains($ar, 'جديد على يوتيوب')
+                && str_contains($en, 'Watch it on our website: '.$page)
+                && str_contains($ar, 'شاهده على موقعنا: '.$page)
+                && str_contains($ar, 'جديد في مكتبة الفيديو')
+                && ! str_contains($job->message, 'youtu.be') && ! str_contains($job->message, 'youtube.com')
                 && ! str_contains($job->message, '/admin/');
         });
+        $this->assertNotNull($entry->fresh()->group_sent_at);
+    }
+
+    public function test_a_publishing_channel_sends_the_group_at_once_and_a_first_check_never(): void
+    {
+        Queue::fake();
+        $this->alertsOn(['whatsapp.recipients' => [], 'whatsapp.groups' => [['name' => 'Fans', 'jid' => '120363000000000001@g.us', 'alerts' => ['youtube_video']]]]);
+        $channel = $this->watchedChannel(['auto_add' => 'publish']);
+        $this->fakeYouTube(self::feed([['vid0000000f', 'Cup day']]), ['vid0000000f' => []]);
+
+        app(ChannelWatcher::class)->check($channel);
+
+        Queue::assertPushed(SendWhatsAppMessage::class, fn (SendWhatsAppMessage $job) => str_contains($job->message, 'Cup day')
+            && str_contains($job->message, route('video-library.show', 'cup-day').'?utm_source=whatsapp'));
+
+        // a channel's first check records what is there, and an admin publishing one of those later sends nothing
+        Queue::fake();
+        $old = YouTubeChannelVideo::query()->forceCreate(['youtube_channel_id' => $channel->getKey(), 'youtube_id' => 'vid0000000g', 'title' => 'Old', 'kind' => 'video']);
+        $old->addToLibrary(publish: true);
+        $this->artisan('youtube:send-to-groups')->assertSuccessful();
+        Queue::assertNothingPushed();
     }
 
     public function test_only_videos_that_can_play_here_are_added_and_unknown_ones_stay_hidden(): void

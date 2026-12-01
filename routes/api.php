@@ -35,6 +35,7 @@ use App\Http\Controllers\Api\V1\StableController;
 use App\Http\Controllers\Api\V1\StallionController;
 use App\Http\Controllers\Api\V1\ToolForSaleController;
 use App\Http\Controllers\Api\V1\TrackingController;
+use App\Http\Controllers\Api\V1\TrainerController;
 use App\Http\Controllers\Api\V1\TransferBoardController;
 use App\Http\Controllers\Api\V1\VerificationController;
 use App\Http\Controllers\Api\V1\VideoLibraryController;
@@ -68,6 +69,8 @@ Route::prefix('v1')
 
         Route::get('jockeys', [JockeyController::class, 'index'])->name('jockeys.index');
         Route::get('jockeys/{id}', [JockeyController::class, 'show'])->whereNumber('id')->name('jockeys.show');
+        Route::get('trainers', [TrainerController::class, 'index'])->name('trainers.index');
+        Route::get('trainers/{id}', [TrainerController::class, 'show'])->whereNumber('id')->name('trainers.show');
 
         // Online horse auctions (the website's /auctions). Lots by their number in the auction.
         Route::prefix('auctions')->name('auctions.')->controller(AuctionController::class)->group(function () {
@@ -129,13 +132,14 @@ Route::prefix('v1')
 
         // Posting from the app: a verified phone (code by WhatsApp, else SMS) instead of the site's captcha.
         // Each refused while its feature is off, the app is in maintenance or below the minimum version.
-        $anyPosting = EnsureMobileFeature::class.':post_horse,post_tool,post_farrier,post_transfer,post_jockey';
+        $anyPosting = EnsureMobileFeature::class.':post_horse,post_tool,post_farrier,post_transfer,post_jockey,post_trainer';
         Route::post('verification/request', [VerificationController::class, 'request'])->middleware([$anyPosting, 'throttle:api-codes'])->name('verification.request');
         Route::post('verification/verify', [VerificationController::class, 'verify'])->middleware([$anyPosting, 'throttle:api-codes'])->name('verification.verify');
         Route::post('horses-for-sale', [HorseForSaleController::class, 'store'])->middleware([EnsureMobileFeature::class.':post_horse', 'throttle:api-posting'])->name('horses-for-sale.store');
         Route::post('tools-for-sale', [ToolForSaleController::class, 'store'])->middleware([EnsureMobileFeature::class.':post_tool', 'throttle:api-posting'])->name('tools-for-sale.store');
         Route::post('farriers', [FarrierController::class, 'store'])->middleware([EnsureMobileFeature::class.':post_farrier', 'throttle:api-posting'])->name('farriers.store');
         Route::post('jockeys', [JockeyController::class, 'store'])->middleware([EnsureMobileFeature::class.':post_jockey', 'throttle:api-posting'])->name('jockeys.store');
+        Route::post('trainers', [TrainerController::class, 'store'])->middleware([EnsureMobileFeature::class.':post_trainer', 'throttle:api-posting'])->name('trainers.store');
         Route::post('transfer-board', [TransferBoardController::class, 'store'])->middleware([EnsureMobileFeature::class.':post_transfer', 'throttle:api-posting'])->name('transfer-board.store');
 
         // Stable bookings: the website's booking engine. Reading is open; booking, paying for a package,

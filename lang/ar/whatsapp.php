@@ -36,6 +36,8 @@ return [
 
     'youtube' => [
         'heading' => '▶️ جديد على يوتيوب: :channel',
+        'public_heading' => '🎬 جديد في مكتبة الفيديو: :channel',
+        'watch' => '▶️ شاهده على موقعنا: :link',
         'kind' => 'النوع: :kind',
         'live' => '🔴 بث مباشر الآن',
         'upcoming' => '📅 بث مباشر أو عرض أول مجدول',
@@ -91,6 +93,7 @@ return [
         'tool_sale_post' => 'أدوات للبيع',
         'farrier' => 'البياطرة',
         'jockey' => 'الفرسان',
+        'trainer' => 'المدربون',
         'stable_registration' => 'تسجيل إسطبلات جديدة',
         'youtube_video' => 'فيديوهات يوتيوب جديدة (القنوات المتابعة)',
         'race_result' => 'نتائج السباقات (تُرسل تلقائيًا عند نشرها)',
@@ -115,6 +118,7 @@ return [
         'capacity' => 'السعة: :value',
         'category' => 'الفئة: :value',
         'riding_types' => 'أنواع الفروسية: :value',
+        'disciplines' => 'التخصصات: :value',
         'price' => 'السعر: :value',
         'negotiable' => '(قابل للتفاوض)',
     ],

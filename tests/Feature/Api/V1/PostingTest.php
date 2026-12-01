@@ -8,6 +8,7 @@ use App\Models\Customer;
 use App\Models\HorseSalePost;
 use App\Models\Jockey;
 use App\Models\ToolSalePost;
+use App\Models\Trainer;
 use App\Models\TransferPost;
 use App\Support\Api\PostingLimit;
 use App\Support\MobileApp\MobilePosting;
@@ -273,6 +274,30 @@ class PostingTest extends TestCase
         $this->assertSame(77, $jockey->racing_jockey_id);
         $this->assertFalse($jockey->racing_verified);
         Storage::disk('public')->assertExists($jockey->cover_photo);
+        Event::assertDispatchedTimes(PublicPostSubmitted::class, 1);
+    }
+
+    public function test_a_trainer_can_add_themselves_with_disciplines_and_an_unchecked_racing_profile(): void
+    {
+        $token = $this->postingToken();
+
+        $this->postJson('/api/v1/trainers', [
+            'posting_token' => $token, 'en_name' => 'Nasser', 'ar_name' => 'ناصر', 'types' => ['polo'], 'city_id' => $this->ids['seeb'],
+        ])->assertUnprocessable()->assertJsonValidationErrors(['types.0']);
+
+        $this->post('/api/v1/trainers', [
+            'posting_token' => $token, 'en_name' => 'Nasser', 'ar_name' => 'ناصر', 'types' => ['flat_racing', 'endurance'],
+            'city_id' => $this->ids['seeb'], 'racing_trainer_id' => 77, 'cover_photo' => UploadedFile::fake()->image('nasser.jpg'),
+        ], ['Accept' => 'application/json'])
+            ->assertCreated()
+            ->assertJsonPath('data.types.1.value', 'endurance')
+            ->assertJsonPath('data.racing_trainer_id', null);
+
+        $trainer = Trainer::sole();
+        $this->assertSame('+96899887766', $trainer->contact_number);
+        $this->assertSame(77, $trainer->racing_trainer_id);
+        $this->assertFalse($trainer->racing_verified);
+        Storage::disk('public')->assertExists($trainer->cover_photo);
         Event::assertDispatchedTimes(PublicPostSubmitted::class, 1);
     }
 

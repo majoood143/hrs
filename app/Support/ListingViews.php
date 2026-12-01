@@ -14,6 +14,7 @@ use App\Models\Shop;
 use App\Models\Stable;
 use App\Models\Stallion;
 use App\Models\ToolSalePost;
+use App\Models\Trainer;
 use App\Models\TransferPost;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
@@ -34,6 +35,7 @@ class ListingViews
         TransferPost::class => ['transfer-board', 'id'],
         Farrier::class => ['farriers', 'id'],
         Jockey::class => ['jockeys', 'id'],
+        Trainer::class => ['trainers', 'id'],
         Stallion::class => ['stallions', 'id'],
         Stable::class => ['stables', 'slug'],
         Clinic::class => ['clinics', 'slug'],

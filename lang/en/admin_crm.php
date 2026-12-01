@@ -106,5 +106,9 @@ return [
         'auction_registered' => 'Registered for an auction',
         'bid_placed' => 'Placed a bid',
         'lot_won' => 'Won an auction lot',
+        'announcement_shown' => 'Saw an announcement',
+        'announcement_clicked' => 'Tapped an announcement button',
+        'announcement_dismissed' => 'Closed an announcement',
+        'push_permission' => 'Allowed or refused notifications',
     ],
 ];

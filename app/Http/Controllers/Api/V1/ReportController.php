@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 /**
- * Report a visitor post (horses/tools for sale, farriers, transfer board, jockeys) from the app, for
+ * Report a visitor post (horses/tools for sale, farriers, transfer board, jockeys, trainers) from the app, for
  * an admin to look at (admin → Mobile app → Reports). Anonymous, like browsing.
  */
 class ReportController extends Controller
@@ -18,7 +18,7 @@ class ReportController extends Controller
     /**
      * Report a post
      *
-     * `section` is one of horses-for-sale, tools-for-sale, farriers, transfer-board, jockeys; only
+     * `section` is one of horses-for-sale, tools-for-sale, farriers, transfer-board, jockeys, trainers; only
      * posts visitors can see. Reporting the same post again from the same install (`X-Install-Id`;
      * the same address without one) adds nothing.
      *

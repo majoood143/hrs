@@ -37,6 +37,7 @@ class YouTubeChannelVideo extends Model
         'published_at' => 'datetime',
         'scheduled_at' => 'datetime',
         'notified_at' => 'datetime',
+        'group_sent_at' => 'datetime',
         'duration_seconds' => 'integer',
         'embeddable' => 'boolean',
     ];

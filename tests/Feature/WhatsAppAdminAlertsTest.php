@@ -10,6 +10,7 @@ use App\Models\HorseSalePost;
 use App\Models\Jockey;
 use App\Models\NotificationLog;
 use App\Models\SiteSetting;
+use App\Models\Trainer;
 use App\Models\TransferPost;
 use App\Services\WhatsApp\BilingualMessage;
 use App\Services\WhatsApp\NewPostAlert;
@@ -205,6 +206,23 @@ class WhatsAppAdminAlertsTest extends TestCase
         $this->assertStringContainsString('Riding types: Flat racing, Endurance', $en);
         $this->assertStringContainsString('أنواع الفروسية: سباقات السرعة، القدرة والتحمل', $ar);
         $this->assertStringContainsString(route('jockeys.show', 4), $en);
+    }
+
+    public function test_a_trainer_alert_lists_their_disciplines_in_each_language(): void
+    {
+        $this->alertsOn();
+
+        $post = (new Trainer)->forceFill([
+            'id' => 5, 'en_name' => 'Nasser', 'ar_name' => 'ناصر', 'types' => ['flat_racing', 'endurance'],
+            'contact_number' => '91112222', 'status' => 'active',
+        ]);
+
+        [$en, $ar] = explode(BilingualMessage::DIVIDER, NewPostAlert::message($post));
+
+        $this->assertStringContainsString('Trainers', $en);
+        $this->assertStringContainsString('Disciplines: Flat racing, Endurance', $en);
+        $this->assertStringContainsString('التخصصات: سباقات السرعة، القدرة والتحمل', $ar);
+        $this->assertStringContainsString(route('trainers.show', 5), $en);
     }
 
     // ── WhatsApp groups ──────────────────────────────────────────────────────

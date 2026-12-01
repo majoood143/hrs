@@ -15,6 +15,7 @@ use App\Models\Shop;
 use App\Models\SiteSetting;
 use App\Models\Stable;
 use App\Models\ToolSalePost;
+use App\Models\Trainer;
 use App\Models\TransferPost;
 use App\Models\Video;
 use App\Support\Locale;
@@ -41,6 +42,7 @@ final class MobileAutoPush
         'transfers' => [TransferPost::class, 'visible', 'transfer_board', 'services', 'transfer-board.show'],
         'farriers' => [Farrier::class, 'visible', 'farriers', 'services', 'farriers.show'],
         'jockeys' => [Jockey::class, 'visible', 'jockeys', 'services', 'jockeys.show'],
+        'trainers' => [Trainer::class, 'visible', 'trainers', 'services', 'trainers.show'],
         'stables' => [Stable::class, 'active', 'stables', 'services', 'stables.show'],
         'clinics' => [Clinic::class, 'active', 'clinics', 'services', 'clinics.show'],
         'centers' => [Center::class, 'active', 'centers', 'services', 'centers.show'],

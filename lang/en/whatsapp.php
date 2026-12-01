@@ -36,6 +36,8 @@ return [
 
     'youtube' => [
         'heading' => '▶️ New on YouTube: :channel',
+        'public_heading' => '🎬 New in the video library: :channel',
+        'watch' => '▶️ Watch it on our website: :link',
         'kind' => 'Type: :kind',
         'live' => '🔴 Live now',
         'upcoming' => '📅 Live stream or premiere, scheduled',
@@ -91,6 +93,7 @@ return [
         'tool_sale_post' => 'Tools for sale',
         'farrier' => 'Farriers',
         'jockey' => 'Jockeys',
+        'trainer' => 'Trainers',
         'stable_registration' => 'New stable registrations',
         'youtube_video' => 'New YouTube videos (watched channels)',
         'race_result' => 'Race results (sent automatically once published)',
@@ -115,6 +118,7 @@ return [
         'capacity' => 'Capacity: :value',
         'category' => 'Category: :value',
         'riding_types' => 'Riding types: :value',
+        'disciplines' => 'Disciplines: :value',
         'price' => 'Price: :value',
         'negotiable' => '(negotiable)',
     ],

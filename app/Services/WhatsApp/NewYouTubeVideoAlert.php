@@ -13,7 +13,8 @@ use Illuminate\Support\Collection;
  * and check, each video with its kind, length or start time and link, then the admin inbox where
  * it is added to the video library by hand. A video the channel added to the library by itself
  * (`auto_add`) links to it there instead, saying whether it still has to be published, and to
- * its public page once it is showing.
+ * its public page once it is showing. Groups get only the videos showing on the website, with
+ * that link and no YouTube one, so the visit lands on the site.
  */
 final class NewYouTubeVideoAlert
 {
@@ -29,15 +30,24 @@ final class NewYouTubeVideoAlert
      */
     public static function message(YouTubeChannel $channel, Collection $videos, bool $public = false): string
     {
+        if ($public) {
+            // groups are sent to the website, never to YouTube: only videos already showing in the library
+            $videos = $videos->filter(fn (YouTubeChannelVideo $video) => self::libraryLines($video, true) !== [])->values();
+
+            if ($videos->isEmpty()) {
+                return '';
+            }
+        }
+
         $listed = $videos->take(self::MAX_LISTED);
         $more = $videos->count() - $listed->count();
         $inbox = YouTubeChannelVideoResource::getUrl('index', panel: 'admin');
 
         return BilingualMessage::make(fn () => implode("\n", array_filter([
-            __('whatsapp.youtube.heading', ['channel' => $channel->title]),
+            __($public ? 'whatsapp.youtube.public_heading' : 'whatsapp.youtube.heading', ['channel' => $channel->title]),
             '',
             ...$listed->flatMap(fn (YouTubeChannelVideo $video) => [...self::lines($video, $public), ''])->all(),
-            $more > 0 ? __('whatsapp.youtube.more', ['count' => $more]) : null,
+            $more > 0 && ! $public ? __('whatsapp.youtube.more', ['count' => $more]) : null,
             ! $public && $videos->contains('status', YouTubeChannelVideo::STATUS_NEW) ? __('whatsapp.youtube.inbox', ['link' => $inbox]) : null,
         ], fn ($line) => $line !== null)));
     }
@@ -59,8 +69,8 @@ final class NewYouTubeVideoAlert
         return array_values(array_filter([
             '🎬 '.$video->title,
             $kind,
-            $video->embeddable === false ? __('whatsapp.youtube.not_embeddable') : null,
-            '🔗 https://youtu.be/'.$video->youtube_id,
+            ! $public && $video->embeddable === false ? __('whatsapp.youtube.not_embeddable') : null,
+            $public ? null : '🔗 https://youtu.be/'.$video->youtube_id,
             ...self::libraryLines($video, $public),
         ]));
     }
@@ -77,7 +87,9 @@ final class NewYouTubeVideoAlert
         $edit = VideoResource::getUrl('edit', ['record' => $library], panel: 'admin');
 
         if ($public) {
-            return $library->is_active ? [__('whatsapp.youtube.public', ['link' => route('video-library.show', $library->slug)])] : [];
+            $link = route('video-library.show', [$library->slug, 'utm_source' => 'whatsapp', 'utm_medium' => 'group', 'utm_campaign' => 'youtube_video']);
+
+            return $library->is_active ? [__('whatsapp.youtube.watch', ['link' => $link])] : [];
         }
 
         // a hidden video's public page is a 404

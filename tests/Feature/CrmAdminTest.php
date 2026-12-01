@@ -143,6 +143,16 @@ class CrmAdminTest extends TestCase
         $this->assertSame(1, $segment->customers()->count());
     }
 
+    public function test_every_event_in_the_did_and_did_not_lists_has_a_label_in_both_languages(): void
+    {
+        foreach (['en', 'ar'] as $locale) {
+            app()->setLocale($locale);
+            foreach ([...AppEvent::CLIENT, ...AppEvent::SERVER] as $name) {
+                $this->assertNotSame('admin_crm.events.'.$name, __('admin_crm.events.'.$name), "$locale: $name");
+            }
+        }
+    }
+
     public function test_profiles_list_filter_and_show_the_timeline_with_the_id_number_masked(): void
     {
         $aisha = $this->customer('96891111111', ['name' => 'Aisha', 'source' => 'app', 'gender' => 'female', 'national_id' => '12345678']);

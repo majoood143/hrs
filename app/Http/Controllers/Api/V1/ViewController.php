@@ -10,6 +10,7 @@ use App\Models\Event;
 use App\Models\Farrier;
 use App\Models\HorseSalePost;
 use App\Models\Jockey;
+use App\Models\Trainer;
 use App\Models\Shop;
 use App\Models\Stable;
 use App\Models\Stallion;
@@ -40,6 +41,7 @@ class ViewController extends Controller
             'farriers' => [Farrier::visible(), 'id'],
             'transfer-board' => [TransferPost::visible(), 'id'],
             'jockeys' => [Jockey::visible(), 'id'],
+            'trainers' => [Trainer::visible(), 'id'],
             'stallions' => [Stallion::visible(), 'id'],
             'stables' => [Stable::active(), 'slug'],
             'clinics' => [Clinic::active(), 'slug'],
@@ -54,7 +56,7 @@ class ViewController extends Controller
     /**
      * Count a view
      *
-     * `section` is one of horses-for-sale, tools-for-sale, farriers, transfer-board, jockeys, stallions (by `id`), stables,
+     * `section` is one of horses-for-sale, tools-for-sale, farriers, transfer-board, jockeys, trainers, stallions (by `id`), stables,
      * clinics, centers, shops (by `slug`), events (by `id`), blog, videos (by `slug`).
      *
      * @unauthenticated

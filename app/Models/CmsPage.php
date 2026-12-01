@@ -15,7 +15,7 @@ class CmsPage extends Model implements HasMedia
      * of these, so a page there only gives that section its SEO texts (Seo::forSlug), when it is
      * exactly the section's name. Keep the route and CmsPageResource on this list.
      */
-    public const SECTIONS = ['transfer-board', 'horses-for-sale', 'stables', 'clinics', 'centers', 'shops', 'farriers', 'jockeys', 'tools-for-sale', 'events', 'video-library', 'racing'];
+    public const SECTIONS = ['transfer-board', 'horses-for-sale', 'stables', 'clinics', 'centers', 'shops', 'farriers', 'jockeys', 'trainers', 'tools-for-sale', 'events', 'video-library', 'racing'];
 
     /** Never a page, not even for SEO. */
     public const RESERVED = ['admin', 'transportation', 'blog', 'auctions'];
