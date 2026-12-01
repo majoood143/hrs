@@ -22,7 +22,7 @@ class CreatePushCampaign extends CreateRecord
     public static function draft(array $data): PushCampaign
     {
         return new PushCampaign(Arr::only($data, ['en_title', 'ar_title', 'en_body', 'ar_body', 'action_type', 'action_screen', 'action_url',
-            'priority', 'ttl_hours', 'sound', 'channel']));
+            'priority', 'ttl_hours', 'sound', 'channel', 'delivery_channels']));
     }
 
     protected function mutateFormDataBeforeCreate(array $data): array

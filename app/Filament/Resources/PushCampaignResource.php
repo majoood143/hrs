@@ -8,11 +8,13 @@ use App\Filament\Resources\PushCampaignResource\Pages\EditPushCampaign;
 use App\Filament\Resources\PushCampaignResource\Pages\ListPushCampaigns;
 use App\Filament\Resources\PushCampaignResource\Pages\ViewPushCampaign;
 use App\Filament\Resources\PushCampaignResource\Widgets;
+use App\Jobs\SendCampaignMessage;
 use App\Jobs\SendPushCampaign;
 use App\Models\CrmSegment;
 use App\Models\Customer;
 use App\Models\MobileAnnouncement;
 use App\Models\MobileDevice;
+use App\Models\NotificationLog;
 use App\Models\PushCampaign;
 use App\Models\SiteSetting;
 use App\Models\Stable;
@@ -167,6 +169,15 @@ class PushCampaignResource extends Resource
                 ->columns(2)
                 ->columnSpanFull()
                 ->schema([
+                    CheckboxList::make('delivery_channels')
+                        ->live()
+                        ->label(__('admin_mobile_app.campaigns.fields.delivery_channels'))
+                        ->helperText(__('admin_mobile_app.campaigns.fields.delivery_channels_help'))
+                        ->options(self::options('delivery_channels', PushCampaign::DELIVERY_CHANNELS))
+                        ->default(['push'])
+                        ->columns(4)
+                        ->required()
+                        ->columnSpanFull(),
                     Select::make('audience')
                         ->live()
                         ->label(__('admin_mobile_app.campaigns.fields.audience'))
@@ -255,7 +266,22 @@ class PushCampaignResource extends Resource
                         ->icon('heroicon-o-signal')
                         ->color('primary')
                         ->state(fn (Get $get) => trans_choice('admin_widgets.push.reach_phones', $count = self::reach($get), ['count' => number_format($count)]))
-                        ->visible(fn (?PushCampaign $record) => $record?->editable() ?? true)
+                        ->visible(fn (Get $get, ?PushCampaign $record) => in_array('push', (array) $get('delivery_channels'), true) && ($record?->editable() ?? true))
+                        ->columnSpanFull(),
+                    TextEntry::make('message_reach')
+                        ->label(__('admin_mobile_app.campaigns.fields.message_reach'))
+                        ->helperText(__('admin_mobile_app.campaigns.fields.message_reach_help'))
+                        ->icon('heroicon-o-chat-bubble-left-right')
+                        ->color('primary')
+                        ->state(fn (Get $get) => trans_choice('admin_mobile_app.campaigns.fields.message_people', $count = self::campaignFromForm($get)->messageCustomers()->count(), ['count' => number_format($count)]))
+                        ->visible(fn (Get $get, ?PushCampaign $record) => array_diff((array) $get('delivery_channels'), ['push']) !== [] && ($record?->editable() ?? true))
+                        ->columnSpanFull(),
+                    TextEntry::make('messages_sent')
+                        ->label(__('admin_mobile_app.campaigns.fields.messages_sent'))
+                        ->icon('heroicon-o-chat-bubble-left-right')
+                        ->state(fn (?PushCampaign $record) => $record ? self::messagesSent($record) : null)
+                        ->placeholder('—')
+                        ->visible(fn (?PushCampaign $record) => $record && ! $record->editable() && $record->messageChannels() !== [])
                         ->columnSpanFull(),
                 ]),
 
@@ -448,7 +474,27 @@ class PushCampaignResource extends Resource
     /** How many phones the campaign being edited would go to right now (audience, topic, filters, daily cap, the tapped screen's feature). */
     private static function reach(Get $get): int
     {
-        return (new PushCampaign([
+        return self::campaignFromForm($get)->devices()->count();
+    }
+
+    /** Its WhatsApp / SMS / email messages so far: sent per channel, and the failed ones. */
+    private static function messagesSent(PushCampaign $campaign): string
+    {
+        $counts = NotificationLog::query()->where('type', $campaign->logType())
+            ->selectRaw('channel, status, count(*) as total')->groupBy('channel', 'status')->get();
+
+        return collect($campaign->messageChannels())
+            ->map(fn (string $channel) => __('admin_mobile_app.campaigns.delivery_channels.'.$channel).': '
+                .number_format((int) $counts->where('channel', $channel)->where('status', 'sent')->sum('total')))
+            ->push(__('admin_mobile_app.campaigns.fields.messages_failed').': '.number_format((int) $counts->where('status', 'failed')->sum('total')))
+            ->implode(' · ');
+    }
+
+    /** The campaign as the form has it now, unsaved (for the reach counts). */
+    private static function campaignFromForm(Get $get): PushCampaign
+    {
+        return new PushCampaign([
+            'delivery_channels' => (array) $get('delivery_channels') ?: ['push'],
             'audience' => $get('audience') ?: 'everyone',
             'target_phones' => self::phoneList($get('target_phones')),
             'target_stables' => array_map('intval', (array) $get('target_stables')),
@@ -462,7 +508,7 @@ class PushCampaignResource extends Resource
             'active_days' => is_numeric($get('active_days')) ? (int) $get('active_days') : null,
             'action_type' => $get('action_type'),
             'action_screen' => $get('action_screen'),
-        ]))->devices()->count();
+        ]);
     }
 
     public static function getWidgets(): array
@@ -519,8 +565,41 @@ class PushCampaignResource extends Resource
             });
     }
 
-    /** The campaign to the phones signed in with this number (customer or stable owner), outside its counts. */
+    /**
+     * The campaign on every chosen channel, outside its counts: push to the phones signed in with this
+     * number (customer or stable owner), WhatsApp / SMS to the number, email to that customer's address
+     * (else the admin's own). One popup per channel.
+     */
     private static function sendTest(PushCampaign $campaign, string $phone): void
+    {
+        if (in_array('push', $campaign->deliveryChannels(), true)) {
+            self::sendTestPush($campaign, $phone);
+        }
+
+        if ($campaign->messageChannels() === []) {
+            return;
+        }
+
+        $number = PhoneNumber::normalize($phone) ?? $phone;
+        $email = Customer::query()->whereIn('phone', array_filter([$number, PhoneNumber::toAscii($phone)]))->value('email') ?: auth()->user()?->email;
+
+        foreach ($campaign->messageChannels() as $channel) {
+            $label = __('admin_mobile_app.campaigns.delivery_channels.'.$channel);
+
+            try {
+                $problem = SendCampaignMessage::deliver($channel, $campaign, $number, $email, app()->getLocale(), 'campaign_test');
+            } catch (Throwable $e) {
+                report($e);
+                $problem = $e->getMessage();
+            }
+
+            $problem === null
+                ? Notification::make()->success()->title(__('admin_mobile_app.campaigns.test_channel_sent', ['channel' => $label]))->send()
+                : Notification::make()->warning()->title(__('admin_mobile_app.campaigns.test_channel_failed', ['channel' => $label]))->body($problem)->send();
+        }
+    }
+
+    private static function sendTestPush(PushCampaign $campaign, string $phone): void
     {
         $devices = MobileDevice::query()->signedInWithPhones([$phone])->get();
 

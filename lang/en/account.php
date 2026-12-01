@@ -48,4 +48,9 @@ return [
     // the SMS text of a sign-in code
     'otp_verify_sms' => ':site: your verification code is :code. It is valid for :minutes minutes. Do not share it with anyone.',
     'otp_sms' => ':site: your sign-in code is :code. It is valid for :minutes minutes. Do not share it with anyone.',
+    // a notification campaign sent by email (App\Mail\CampaignMail)
+    'campaign_mail' => [
+        'button' => 'Open',
+        'footer' => 'You get this because you ticked "Send me offers and news" in your profile. Untick it there to stop these messages.',
+    ],
 ];

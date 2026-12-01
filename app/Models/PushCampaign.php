@@ -6,6 +6,7 @@ use App\Support\MobileApp\AppClient;
 use App\Support\MobileApp\MobileAutoPush;
 use App\Support\MobileApp\MobileFeatures;
 use App\Support\MobileApp\MobileScreens;
+use App\Support\PhoneNumber;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -31,6 +32,13 @@ class PushCampaign extends Model
     /** The Android channels the app makes (src/features/push/push.tsx): bookings = high importance. */
     public const CHANNELS = ['default', 'bookings'];
 
+    /**
+     * How a campaign reaches people, in the order tried: push first, then each message channel only for
+     * those the earlier ones could not reach (SendCampaignMessage). Messages go to customers who ticked
+     * marketing consent only.
+     */
+    public const DELIVERY_CHANNELS = ['push', 'whatsapp', 'sms', 'email'];
+
     /** Quiet hours in Oman: a campaign that would go out from QUIET_FROM:00 waits until QUIET_UNTIL:00. */
     public const QUIET_FROM = 22;
 
@@ -45,12 +53,13 @@ class PushCampaign extends Model
         'source', 'source_id', 'en_title', 'ar_title', 'en_body', 'ar_body', 'image_path',
         'action_type', 'action_screen', 'action_url',
         'audience', 'target_phones', 'target_stables', 'crm_segment_id', 'topic', 'platforms', 'locales', 'min_version', 'max_version', 'active_days',
-        'priority', 'ttl_hours', 'sound', 'channel', 'quiet_hours', 'ignore_cap', 'spread_minutes',
+        'priority', 'ttl_hours', 'sound', 'channel', 'delivery_channels', 'quiet_hours', 'ignore_cap', 'spread_minutes',
         'status', 'scheduled_at', 'sent_at', 'recipients', 'accepted', 'opened', 'created_by',
     ];
 
     protected $casts = [
         'platforms' => 'array',
+        'delivery_channels' => 'array',
         'locales' => 'array',
         'active_days' => 'integer',
         'target_phones' => 'array',
@@ -84,7 +93,7 @@ class PushCampaign extends Model
         return LogOptions::defaults()
             ->logOnly(['en_title', 'ar_title', 'action_type', 'action_screen', 'action_url', 'audience', 'topic',
                 'platforms', 'locales', 'min_version', 'max_version', 'active_days', 'status', 'scheduled_at',
-                'target_phones', 'target_stables', 'crm_segment_id', 'priority', 'ttl_hours', 'sound', 'channel', 'quiet_hours', 'ignore_cap', 'spread_minutes'])
+                'target_phones', 'target_stables', 'crm_segment_id', 'priority', 'ttl_hours', 'sound', 'channel', 'delivery_channels', 'quiet_hours', 'ignore_cap', 'spread_minutes'])
             ->logOnlyDirty()
             ->useLogName('mobile_app');
     }
@@ -116,6 +125,10 @@ class PushCampaign extends Model
     /** The phones it goes to now: the audience, the topic, the filters, the daily cap, and the tapped screen's feature. */
     public function devices(): Collection
     {
+        if (! in_array('push', $this->deliveryChannels(), true)) {
+            return new Collection;
+        }
+
         $feature = $this->source
             ? MobileAutoPush::feature($this->source)
             : ($this->action_type === MobileAnnouncement::ACTION_SCREEN ? MobileScreens::feature((string) $this->action_screen) : null);
@@ -152,6 +165,49 @@ class PushCampaign extends Model
                     && ($feature === null || MobileFeatures::enabledFor($feature, $client));
             })
             ->values();
+    }
+
+    /** @return list<string> the chosen channels in DELIVERY_CHANNELS order (none chosen = push) */
+    public function deliveryChannels(): array
+    {
+        return array_values(array_intersect(self::DELIVERY_CHANNELS, $this->delivery_channels ?: ['push']));
+    }
+
+    /** The chosen WhatsApp / SMS / email channels, in the order tried. */
+    public function messageChannels(): array
+    {
+        return array_values(array_diff($this->deliveryChannels(), ['push']));
+    }
+
+    /** notification_logs.type of its WhatsApp / SMS / email messages (the report counts them). */
+    public function logType(): string
+    {
+        return 'campaign_'.$this->getKey();
+    }
+
+    /**
+     * Who gets it as a message: the audience's customers who ticked marketing consent (stable owners
+     * and guests have none); with push chosen, only those with no phone signed in to get it.
+     *
+     * @return Builder<Customer>
+     */
+    public function messageCustomers(): Builder
+    {
+        $phones = fn () => collect($this->target_phones ?? [])->flatMap(fn ($p) => [PhoneNumber::normalize((string) $p), PhoneNumber::toAscii((string) $p)])->filter()->unique()->values()->all();
+
+        return Customer::query()
+            ->where('marketing_opt_in', true)
+            ->when(in_array($this->audience, ['guests', 'owners', 'stable_owners'], true) || $this->messageChannels() === [], fn (Builder $q) => $q->whereRaw('1 = 0'))
+            ->when($this->audience === 'phones', fn (Builder $q) => $q->whereIn('phone', $phones()))
+            ->when($this->audience === 'stable_customers', fn (Builder $q) => $q
+                ->whereIn('id', StableBooking::query()->whereIn('stable_id', $this->target_stables ?? [])->whereNotNull('customer_id')->select('customer_id')))
+            ->when($this->audience === 'segment', fn (Builder $q) => $this->segment
+                ? $q->whereIn('id', $this->segment->customers()->select('customers.id'))
+                : $q->whereRaw('1 = 0'))
+            ->when(! empty($this->locales), fn (Builder $q) => $q->whereIn('locale', $this->locales))
+            // the app has them (signed in, notifications on): push reaches them, or they turned this topic off
+            ->when(in_array('push', $this->deliveryChannels(), true), fn (Builder $q) => $q->whereNotIn('id', MobileDevice::query()
+                ->where('enabled', true)->whereNotNull('customer_token_id')->whereNotNull('customer_id')->select('customer_id')));
     }
 
     /** Expo's delivery fields for it (App\Services\Push\ExpoPush::send() $options). */

@@ -61,6 +61,8 @@ class SendPushCampaign implements ShouldQueue
             return;
         }
 
+        $this->queueMessages($campaign);
+
         $devices = $campaign->devices();
         $size = $this->batchSize($campaign, $devices->count());
         $later = $devices->slice($size)->modelKeys();
@@ -93,6 +95,20 @@ class SendPushCampaign implements ShouldQueue
 
         // a phone that turned notifications off (or was removed) since the start is skipped
         $this->deliver($campaign, MobileDevice::query()->whereIn('id', array_slice($pending, 0, $size))->where('enabled', true)->get(), $push);
+    }
+
+    /**
+     * One job per customer for WhatsApp / SMS / email, staggered (over the spread's minutes, else 2 s
+     * apart) so a big audience does not flood the WhatsApp number or the SMS gateway.
+     */
+    private function queueMessages(PushCampaign $campaign): void
+    {
+        $ids = $campaign->messageCustomers()->pluck('id');
+        $gap = $campaign->spread_minutes ? $campaign->spread_minutes * 60 / max(1, $ids->count()) : 2;
+
+        foreach ($ids->values() as $i => $id) {
+            SendCampaignMessage::dispatch($campaign->getKey(), $id)->delay(now()->addSeconds((int) floor($i * $gap)));
+        }
     }
 
     /** Phones per batch: all at once, or an equal share for each of the spread's minutes. */
