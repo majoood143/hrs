@@ -190,6 +190,8 @@
                     const closeButton = root.querySelector('[data-game-close]');
                     root.querySelector('[data-game-open]').addEventListener('click', (event) => {
                         closeButton.hidden = false;
+                        // under <body>, so no transformed parent (page animations) turns fixed into a box that runs past the screen
+                        document.body.append(overlay);
                         frame.src = event.currentTarget.dataset.gameOpen;
                         overlay.hidden = false;
                         document.documentElement.classList.add('overflow-hidden');
