@@ -287,13 +287,13 @@ class WhatsAppAdminAlertsTest extends TestCase
         $this->admin();
         WhatsAppSettings::save([
             'groups' => [
-                ['name' => 'Horse lovers', 'jid' => self::GROUP, 'alerts' => ['race_result', 'refund_due', 'stable_registration']],
+                ['name' => 'Horse lovers', 'jid' => self::GROUP, 'alerts' => ['race_result', 'refund_due', 'stable_registration'], 'language' => 'fr'],
                 ['name' => 'Not a group', 'jid' => '96891234567', 'alerts' => ['race_result']],
             ],
         ]);
 
         SiteSetting::resetMemo();
-        $this->assertSame([['name' => 'Horse lovers', 'jid' => self::GROUP, 'alerts' => ['race_result']]], WhatsAppSettings::groupRows());
+        $this->assertSame([['name' => 'Horse lovers', 'jid' => self::GROUP, 'alerts' => ['race_result'], 'language' => 'both']], WhatsAppSettings::groupRows());
         $this->assertSame([self::GROUP], WhatsAppSettings::groups('race_result'));
         $this->assertSame([], WhatsAppSettings::groups('refund_due'));
     }
@@ -310,6 +310,26 @@ class WhatsAppAdminAlertsTest extends TestCase
         $this->assertSame('sent', $log->status);
         $this->assertSame(self::GROUP, $log->recipient);
         $this->assertSame(self::GROUP, WhatsappMessage::first()->remote_jid);
+    }
+
+    public function test_a_group_gets_only_the_language_it_chose(): void
+    {
+        $this->alertsOn(['whatsapp.groups' => [
+            ['name' => 'Arabic', 'jid' => self::GROUP, 'alerts' => ['race_result'], 'language' => 'ar'],
+            ['name' => 'English', 'jid' => '120363000000000002@g.us', 'alerts' => ['race_result'], 'language' => 'en'],
+            ['name' => 'Both', 'jid' => '120363000000000003@g.us', 'alerts' => ['race_result']],
+        ]]);
+        WhatsappInstance::create(['name' => 'online', 'number' => '96890000002', 'status' => 'open']);
+        Http::fake(['evo.test/*' => Http::response(['key' => ['id' => 'MSG-G']], 201)]);
+        $message = BilingualMessage::make(fn (string $locale) => $locale === 'ar' ? 'مرحبا' : 'Hello');
+
+        foreach ([self::GROUP, '120363000000000002@g.us', '120363000000000003@g.us', '96891234567'] as $to) {
+            app(WhatsAppNotifier::class)->send($to, $message, 'test');
+        }
+        app(WhatsAppNotifier::class)->send(self::GROUP, 'نتائج السباق', 'test');
+
+        $texts = Http::recorded()->map(fn (array $pair) => $pair[0]['text'])->all();
+        $this->assertSame(['مرحبا', 'Hello', $message, $message, 'نتائج السباق'], $texts);
     }
 
     public function test_the_groups_are_read_from_evolution(): void

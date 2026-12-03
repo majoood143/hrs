@@ -29,4 +29,13 @@ final class BilingualMessage
 
         return implode("\n\n".self::DIVIDER."\n\n", $parts);
     }
+
+    /** One language of a make() text (a WhatsApp group's choice); a one-language text comes back as it is. */
+    public static function only(string $message, string $locale): string
+    {
+        $parts = explode("\n\n".self::DIVIDER."\n\n", $message);
+        $index = array_search($locale, array_keys(config('languages.available', ['en' => [], 'ar' => []])), true);
+
+        return count($parts) > 1 && $index !== false && isset($parts[$index]) ? $parts[$index] : $message;
+    }
 }

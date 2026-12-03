@@ -45,7 +45,7 @@ final class WhatsAppSettings
         return array_values(array_unique(array_filter($phones)));
     }
 
-    /** @return array<int, array{name: string, jid: string, alerts: list<string>}> as saved, for the settings form */
+    /** @return array<int, array{name: string, jid: string, alerts: list<string>, language?: string}> as saved, for the settings form */
     public static function groupRows(): array
     {
         return array_values(array_filter(self::json('whatsapp.groups'), fn ($row) => is_array($row) && self::isGroup($row['jid'] ?? null)));
@@ -58,6 +58,17 @@ final class WhatsAppSettings
             array_filter(self::groupRows(), fn (array $row) => in_array($type, $row['alerts'] ?? [], true)),
             'jid',
         )));
+    }
+
+    /** A group's language choice: every language, one after the other (the default). */
+    public const GROUP_BOTH = 'both';
+
+    /** @return string self::GROUP_BOTH or a locale of config('languages.available') */
+    public static function groupLanguage(string $jid): string
+    {
+        $language = collect(self::groupRows())->firstWhere('jid', $jid)['language'] ?? self::GROUP_BOTH;
+
+        return array_key_exists($language, config('languages.available', [])) ? $language : self::GROUP_BOTH;
     }
 
     public static function isGroup(?string $to): bool
@@ -113,6 +124,7 @@ final class WhatsAppSettings
                 'name' => trim((string) ($row['name'] ?? '')),
                 'jid' => trim((string) ($row['jid'] ?? '')),
                 'alerts' => array_values(array_intersect(self::GROUP_ALERTS, (array) ($row['alerts'] ?? []))),
+                'language' => array_key_exists($row['language'] ?? '', config('languages.available', [])) ? $row['language'] : self::GROUP_BOTH,
             ])
             ->filter(fn (array $row) => self::isGroup($row['jid']))
             ->unique('jid')

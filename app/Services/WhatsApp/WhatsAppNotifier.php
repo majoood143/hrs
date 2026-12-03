@@ -76,6 +76,10 @@ class WhatsAppNotifier
      */
     public function send(string $to, string $message, string $type, bool $sensitive = false): NotificationLog
     {
+        if (WhatsAppSettings::isGroup($to) && ($language = WhatsAppSettings::groupLanguage($to)) !== WhatsAppSettings::GROUP_BOTH) {
+            $message = BilingualMessage::only($message, $language);
+        }
+
         return $this->deliver($to, $message, $type, $sensitive, fn (WhatsappInstance $instance, string $phone) => $this->client->sendText($instance->name, $phone, $message));
     }
 

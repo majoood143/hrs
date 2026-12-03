@@ -819,6 +819,15 @@ class GeneralSettings extends Page implements HasForms
                                     ->options(collect(WhatsAppSettings::GROUP_ALERTS)->mapWithKeys(fn (string $type) => [$type => __('whatsapp.post_types.'.$type)])->all())
                                     ->columns(2)
                                     ->required(),
+                                ToggleButtons::make('language')
+                                    ->label(__('admin_whatsapp.fields.group_language'))
+                                    ->options([
+                                        WhatsAppSettings::GROUP_BOTH => __('admin_whatsapp.fields.group_language_both'),
+                                        ...collect(config('languages.available'))->map(fn (array $language, string $locale) => __('admin_whatsapp.fields.group_language_'.$locale))->all(),
+                                    ])
+                                    ->default(WhatsAppSettings::GROUP_BOTH)
+                                    ->inline()
+                                    ->helperText(__('admin_whatsapp.fields.group_language_helper')),
                             ])
                             ->itemLabel(fn (array $state): ?string => ($state['name'] ?? '') ?: ($state['jid'] ?? null))
                             ->defaultItems(0)
