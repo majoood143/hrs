@@ -6,17 +6,17 @@ use App\Models\SiteSetting;
 
 /**
  * The admin WhatsApp alerts, as set in General Settings → WhatsApp: a master switch, the
- * sending instance, the admin numbers to message, which kinds of new post trigger one, and the
+ * sending instance, the admin numbers to message, which kinds of new post or content trigger one, and the
  * WhatsApp groups that get the public ones (GROUP_ALERTS, each group its own choice).
  * The Evolution API URL and key are not here: the plugin reads them from .env (EVOLUTION_*).
  */
 final class WhatsAppSettings
 {
     /** Alert types that can be switched on/off one by one; all on until an admin says otherwise. */
-    public const ALERTS = ['transfer_post', 'horse_sale_post', 'tool_sale_post', 'farrier', 'jockey', 'trainer', 'stable_registration', 'youtube_video', 'race_result', 'booking_ticket', 'stable_sales_report', 'refund_due', 'auction_messages', 'auction_application', 'auction_registration'];
+    public const ALERTS = ['transfer_post', 'horse_sale_post', 'tool_sale_post', 'farrier', 'jockey', 'trainer', 'stable', 'clinic', 'center', 'shop', 'stallion', 'auction', 'event', 'blog_post', 'library_video', 'stable_registration', 'youtube_video', 'race_result', 'booking_ticket', 'stable_sales_report', 'refund_due', 'auction_messages', 'auction_application', 'auction_registration'];
 
     /** The alerts a WhatsApp group can get: public news only, sent without admin links. */
-    public const GROUP_ALERTS = ['transfer_post', 'horse_sale_post', 'tool_sale_post', 'farrier', 'jockey', 'trainer', 'youtube_video', 'race_result'];
+    public const GROUP_ALERTS = ['transfer_post', 'horse_sale_post', 'tool_sale_post', 'farrier', 'jockey', 'trainer', 'stable', 'clinic', 'center', 'shop', 'stallion', 'auction', 'event', 'blog_post', 'library_video', 'youtube_video', 'race_result'];
 
     public static function enabled(): bool
     {

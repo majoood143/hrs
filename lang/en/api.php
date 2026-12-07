@@ -32,6 +32,8 @@ return [
         'new_farriers' => 'New farrier',
         'new_jockeys' => 'New jockey',
         'new_trainers' => 'New trainer',
+        'new_stallions' => 'New stallion',
+        'new_auctions' => 'New auction',
         'new_stables' => 'New stable',
         'new_clinics' => 'New clinic',
         'new_centers' => 'New center',

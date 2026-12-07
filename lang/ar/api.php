@@ -31,6 +31,8 @@ return [
         'new_farriers' => 'بيطار جديد',
         'new_jockeys' => 'فارس جديد',
         'new_trainers' => 'مدرب جديد',
+        'new_stallions' => 'فحل جديد',
+        'new_auctions' => 'مزاد جديد',
         'new_stables' => 'إسطبل جديد',
         'new_clinics' => 'عيادة جديدة',
         'new_centers' => 'مركز جديد',

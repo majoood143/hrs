@@ -5,14 +5,14 @@ return [
 
     'sections' => [
         'groups' => 'WhatsApp groups',
-        'groups_desc' => 'Public news can also go to WhatsApp groups: new posts once they are live, new YouTube videos and race results, without any admin link. The sending number must be in each group (and an admin of a group where only admins can post). Press "Load groups" to list its groups (it can take a minute), then pick a group and what it gets.',
+        'groups_desc' => 'Public news can also go to WhatsApp groups: new posts and content (shops, stables, events…) once they are live, new YouTube videos and race results, without any admin link. The sending number must be in each group (and an admin of a group where only admins can post). Press "Load groups" to list its groups (it can take a minute), then pick a group and what it gets.',
         'alerts' => 'Admin alerts on WhatsApp',
-        'alerts_desc' => 'Send a WhatsApp message to the admin numbers below whenever a visitor publishes a new post, with a link to the post. Messages are in English and Arabic.',
+        'alerts_desc' => 'Send a WhatsApp message to the admin numbers below whenever a visitor publishes a new post or an admin adds something new (a shop, a stable, an event…), with a link to it. Messages are in English and Arabic.',
         'recipients' => 'Admin numbers',
         'recipients_desc' => 'Every number here receives the alerts.',
         'codes' => 'Verification codes (OTP)',
         'codes_desc' => 'Every 6-digit phone code (stable owner sign-up and sign-in, customer sign-in on the website and in the app, posting from the app). With WhatsApp, the code goes from the number above, and by SMS whenever WhatsApp cannot send it. WhatsApp may restrict a number that messages many strangers: if that happens, choose SMS only.',
-        'types' => 'Which new posts send an alert',
+        'types' => 'What sends an alert',
     ],
 
     'fields' => [

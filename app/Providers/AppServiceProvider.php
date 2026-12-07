@@ -10,6 +10,7 @@ use App\Filament\Support\FieldPlaceholders;
 use App\Filament\Support\FormPaymentTab;
 use App\Http\Controllers\Api\V1\Owner\OwnerAuthController;
 use App\Http\Responses\PanelHomeResponse;
+use App\Jobs\AnnounceLiveContent;
 use App\Models\AppEvent;
 use App\Models\BookingSlot;
 use App\Models\SiteSetting;
@@ -93,6 +94,7 @@ class AppServiceProvider extends ServiceProvider
         SiteSetting::resetMemo();
 
         MobileAutoPush::listen();
+        AnnounceLiveContent::listen();
 
         // The rich editor's text-direction extension (npm run build:filament-plugins,
         // then php artisan filament:assets copies it to public/js/app).

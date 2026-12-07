@@ -2,6 +2,7 @@
 
 namespace App\Support\MobileApp;
 
+use App\Models\Auction;
 use App\Models\Center;
 use App\Models\Clinic;
 use App\Models\CmsPost;
@@ -14,12 +15,14 @@ use App\Models\PushCampaign;
 use App\Models\Shop;
 use App\Models\SiteSetting;
 use App\Models\Stable;
+use App\Models\Stallion;
 use App\Models\ToolSalePost;
 use App\Models\Trainer;
 use App\Models\TransferPost;
 use App\Models\Video;
 use App\Support\Locale;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Event as Events;
 use Illuminate\Support\Str;
 use Throwable;
@@ -43,17 +46,19 @@ final class MobileAutoPush
         'farriers' => [Farrier::class, 'visible', 'farriers', 'services', 'farriers.show'],
         'jockeys' => [Jockey::class, 'visible', 'jockeys', 'services', 'jockeys.show'],
         'trainers' => [Trainer::class, 'visible', 'trainers', 'services', 'trainers.show'],
+        'stallions' => [Stallion::class, 'visible', 'stallions', 'services', 'stallions.show'],
         'stables' => [Stable::class, 'active', 'stables', 'services', 'stables.show'],
         'clinics' => [Clinic::class, 'active', 'clinics', 'services', 'clinics.show'],
         'centers' => [Center::class, 'active', 'centers', 'services', 'centers.show'],
         'shops' => [Shop::class, 'active', 'shops', 'services', 'shops.show'],
+        'auctions' => [Auction::class, 'online', 'auctions', 'marketplace', 'auctions.show'],
         'events' => [Event::class, 'upcoming', 'events', 'events', null],
         'blog' => [CmsPost::class, 'published', 'blog', 'news', 'blog.show'],
         'videos' => [Video::class, 'active', 'videos', 'news', 'video-library.show'],
     ];
 
     /** The columns that can put an existing item live. */
-    private const LIVE_COLUMNS = ['status', 'is_active', 'approval_status', 'published_at'];
+    public const LIVE_COLUMNS = ['status', 'is_active', 'approval_status', 'published_at', 'preview_at'];
 
     public static function listen(): void
     {
@@ -93,7 +98,7 @@ final class MobileAutoPush
                 $item->fromCity?->name ?? $item->fromRegion?->name ?? $item->fromCountry?->name,
                 $item->toCity?->name ?? $item->toRegion?->name ?? $item->toCountry?->name,
             ])),
-            'events', 'blog', 'videos' => (string) $item->getAttribute('title'),
+            'auctions', 'events', 'blog', 'videos' => (string) $item->getAttribute('title'),
             default => (string) $item->getAttribute('name'),
         };
     }
@@ -106,8 +111,7 @@ final class MobileAutoPush
                 return;
             }
 
-            // a blog post published for later is announced at that time
-            $later = $item instanceof CmsPost && $item->status === 'published' && $item->published_at?->isFuture();
+            $later = self::liveLaterAt($item);
 
             if (! $later && ! self::live($section, $item->getKey())) {
                 return;
@@ -132,7 +136,7 @@ final class MobileAutoPush
                     'action_url' => $route ? route($route, $item->getAttribute('slug') ?? $item->getKey()) : null,
                     'action_screen' => $route ? null : $feature,
                     'status' => 'scheduled',
-                    'scheduled_at' => $later ? $item->getAttribute('published_at') : now(),
+                    'scheduled_at' => $later ?? now(),
                 ]);
             });
         } catch (Throwable $e) {
@@ -140,11 +144,28 @@ final class MobileAutoPush
         }
     }
 
-    private static function live(string $section, int $id): bool
+    /** When a blog post or an auction's catalogue published for later goes live: it is announced at that time. */
+    public static function liveLaterAt(Model $item): ?Carbon
+    {
+        $at = match (true) {
+            $item instanceof CmsPost && $item->status === 'published' => $item->published_at,
+            $item instanceof Auction && $item->status === 'published' => $item->preview_at,
+            default => null,
+        };
+
+        return $at?->isFuture() ? $at : null;
+    }
+
+    public static function findLive(string $section, int $id): ?Model
     {
         [$model, $scope] = self::SECTIONS[$section];
 
-        return $model::query()->{$scope}()->whereKey($id)->exists();
+        return $model::query()->{$scope}()->whereKey($id)->first();
+    }
+
+    private static function live(string $section, int $id): bool
+    {
+        return self::findLive($section, $id) !== null;
     }
 
     /** @return array{sections: array<string, bool>, daily_cap: int} */
