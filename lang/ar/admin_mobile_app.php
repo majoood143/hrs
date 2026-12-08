@@ -303,6 +303,7 @@ return [
         'section' => 'الإعلان',
         'reason' => 'السبب',
         'details' => 'التفاصيل',
+        'phone' => 'هاتف المُرسل',
         'resolve' => 'تمّت المعالجة',
         'sections' => [
             'horses-for-sale' => 'خيل للبيع',
@@ -311,6 +312,7 @@ return [
             'transfer-board' => 'نقل',
             'jockeys' => 'فارس',
             'trainers' => 'مدرب',
+            'stables' => 'إسطبل',
         ],
         'reasons' => [
             'spam' => 'إزعاج أو إعلان مكرر',

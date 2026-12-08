@@ -146,6 +146,8 @@
                     </div>
                 @endif
 
+                {{-- no day with hours = not known, not "closed all week" (the app hides it too) --}}
+                @if(collect($stable->opening_hours)->contains(fn ($day) => ! data_get($day, 'closed', true) && data_get($day, 'opens_at') && data_get($day, 'closes_at')))
                 <div class="card-warm p-5">
                     <h2 class="font-display text-base font-semibold text-warm-900">{{ __('stables.opening_hours') }}</h2>
                     <dl class="mt-3 divide-y divide-warm-200 text-sm">
@@ -169,8 +171,11 @@
                         @endforeach
                     </dl>
                 </div>
+                @endif
 
                 <x-share-buttons :url="url()->current()" :title="$stable->name" />
+
+                @include('site.stables._report')
             </div>
         </div>
     </div>

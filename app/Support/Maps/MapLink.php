@@ -7,7 +7,7 @@ use Throwable;
 
 /**
  * The coordinates in a Google Maps link, as owners and admins paste them on a place (`map_link`):
- * `?q=lat,lng`, `?ll=lat,lng`, `/@lat,lng,zoom`. Short links (maps.app.goo.gl) are followed once,
+ * `?q=lat,lng`, `?ll=lat,lng`, a place's `!3dlat!4dlng` pin, `/@lat,lng,zoom`. Short links (maps.app.goo.gl) are followed once,
  * and only to Google. Anything else gives null: a name instead of numbers, junk, a failed request.
  */
 class MapLink
@@ -43,7 +43,8 @@ class MapLink
     {
         $decoded = urldecode($url);
 
-        foreach (['/[?&](?:q|ll|query)='.self::PAIR.'(?:&|$)/', '/@'.self::PAIR.'/'] as $pattern) {
+        // a place link carries its pin as !3d<lat>!4d<lng>; its @lat,lng is only the middle of the sender's screen
+        foreach (['/[?&](?:q|ll|query)='.self::PAIR.'(?:&|$)/', '/!3d(-?\d{1,3}(?:\.\d+)?)!4d(-?\d{1,3}(?:\.\d+)?)/', '/@'.self::PAIR.'/'] as $pattern) {
             if (preg_match($pattern, $decoded, $m)) {
                 [$lat, $lng] = [(float) $m[1], (float) $m[2]];
 

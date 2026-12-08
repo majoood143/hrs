@@ -15,7 +15,7 @@ use Filament\Tables\Table;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * Posts reported from the app (POST /api/v1/reports). Apple expects reports acted on within 24
+ * Posts reported from the app (POST /api/v1/reports), and stables reported or corrected from the app or the website. Apple expects reports acted on within 24
  * hours: open the post, hide it there if it breaks the rules, then mark the report resolved.
  */
 class ContentReportResource extends Resource
@@ -70,7 +70,7 @@ class ContentReportResource extends Resource
                     ->sortable(),
                 TextColumn::make('section')
                     ->label(__('admin_mobile_app.reports.section'))
-                    ->formatStateUsing(fn (ContentReport $record) => __('admin_mobile_app.reports.sections.'.$record->section).' #'.$record->post_id)
+                    ->formatStateUsing(fn (ContentReport $record) => __('admin_mobile_app.reports.sections.'.$record->section).($record->section === 'stables' && $record->stable ? ': '.$record->stable->name : ' #'.$record->post_id))
                     ->url(fn (ContentReport $record) => $record->adminUrl(), shouldOpenInNewTab: true),
                 TextColumn::make('reason')
                     ->label(__('admin_mobile_app.reports.reason'))
@@ -80,7 +80,13 @@ class ContentReportResource extends Resource
                     ->label(__('admin_mobile_app.reports.details'))
                     ->placeholder('—')
                     ->wrap()
-                    ->limit(200),
+                    // a stable's correction has to be readable whole: there is no other page for it
+                    ->limit(1000),
+                TextColumn::make('phone')
+                    ->label(__('admin_mobile_app.reports.phone'))
+                    ->placeholder('—')
+                    ->copyable()
+                    ->extraAttributes(['dir' => 'ltr']),
                 TextColumn::make('status')
                     ->label(__('admin_mobile_app.fields.status'))
                     ->badge()

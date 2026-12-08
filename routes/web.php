@@ -75,6 +75,7 @@ Route::get('/horses-for-sale/{horseSalePost}', [HorseForSaleController::class, '
 
 Route::get('/stables', [StableController::class, 'index'])->name('stables.index');
 Route::get('/stables/{slug}', [StableController::class, 'show'])->name('stables.show');
+Route::post('/stables/{slug}/report', [StableController::class, 'report'])->middleware('throttle:10,1')->name('stables.report');
 
 Route::get('/clinics', [ClinicController::class, 'index'])->name('clinics.index');
 Route::get('/clinics/{slug}', [ClinicController::class, 'show'])->name('clinics.show');

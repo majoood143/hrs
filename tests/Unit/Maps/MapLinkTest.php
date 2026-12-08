@@ -19,6 +19,7 @@ class MapLinkTest extends TestCase
             'q with space' => ['https://maps.google.com/?q=23.6705,%2058.1891', [23.6705, 58.1891]],
             'll' => ['https://www.google.com/maps?ll=23.5,58.1', [23.5, 58.1]],
             'at' => ['https://www.google.com/maps/place/X/@23.58,58.38,15z', [23.58, 58.38]],
+            'the pin, not the screen' => ['https://www.google.com/maps/place/X/@23.681122,58.0182255,16414m/data=!3m1!1e3!4m7!3m6!1s0x3e8d:0x779a!8m2!3d23.6909499!4d58.0741105!16s', [23.6909499, 58.0741105]],
             'negative' => ['https://www.google.com/maps/@-12.5,-45.25,10z', [-12.5, -45.25]],
             'a name' => ['https://maps.google.com/?q=Muscat+Stables', null],
             'out of range' => ['https://maps.google.com/?q=123,58', null],

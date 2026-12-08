@@ -3,24 +3,23 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use App\Models\AppEvent;
 use App\Models\ContentReport;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 /**
- * Report a visitor post (horses/tools for sale, farriers, transfer board, jockeys, trainers) from the app, for
- * an admin to look at (admin → Mobile app → Reports). Anonymous, like browsing.
+ * Report a visitor post (horses/tools for sale, farriers, transfer board, jockeys, trainers), or report
+ * or correct a stable, from the app, for an admin to look at (admin → Mobile app → Reports). Anonymous, like browsing.
  */
 class ReportController extends Controller
 {
     /**
      * Report a post
      *
-     * `section` is one of horses-for-sale, tools-for-sale, farriers, transfer-board, jockeys, trainers; only
-     * posts visitors can see. Reporting the same post again from the same install (`X-Install-Id`;
-     * the same address without one) adds nothing.
+     * `section` is one of horses-for-sale, tools-for-sale, farriers, transfer-board, jockeys, trainers, stables; only
+     * posts visitors can see. A stable needs `details` (what to correct). Reporting the same post again from the same install (`X-Install-Id`;
+     * the same address without one) adds nothing; for a stable, only the same text again.
      *
      * @unauthenticated
      */
@@ -31,21 +30,13 @@ class ReportController extends Controller
             'id' => ['required', 'integer'],
             'reason' => ['required', 'string', Rule::in(ContentReport::REASONS)],
             /** What is wrong, in the visitor's words. */
-            'details' => ['nullable', 'string', 'max:1000'],
+            'details' => ['nullable', 'required_if:section,stables', 'string', 'max:1000'],
+            /** The sender's phone, so an admin can check with them. */
+            'phone' => ['nullable', 'string', 'max:30'],
         ]);
 
-        $model = ContentReport::SECTIONS[$data['section']][0];
-        $model::visible()->whereKey($data['id'])->firstOrFail();
+        ContentReport::submit($request, $data['section'], (int) $data['id'], $data);
 
-        // once per app install (one carrier address is many phones), per address only without one
-        $install = AppEvent::installId($request);
-
-        ContentReport::query()->firstOrCreate(
-            ['section' => $data['section'], 'post_id' => $data['id'], 'status' => ContentReport::STATUS_OPEN]
-                + ($install !== null ? ['install_id' => $install] : ['ip' => $request->ip(), 'install_id' => null]),
-            ['reason' => $data['reason'], 'details' => $data['details'] ?? null, 'ip' => $request->ip()],
-        );
-
-        return response()->json(['message' => __('api.reports.sent')], 201);
+        return response()->json(['message' => __($data['section'] === 'stables' ? 'stables.report.sent' : 'api.reports.sent')], 201);
     }
 }

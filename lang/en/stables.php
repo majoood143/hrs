@@ -43,4 +43,23 @@ return [
         'sat' => 'Saturday',
         'sun' => 'Sunday',
     ],
+
+    'report' => [
+        'button' => 'Report or correct this information',
+        'intro' => 'Is something wrong or out of date? Tell us and we will check it, then update the page.',
+        'reason' => 'What is it about?',
+        'reasons' => [
+            'wrong_info' => 'Correct the information',
+            'fraud' => 'Scam or fraud',
+            'offensive' => 'Offensive content',
+            'other' => 'Something else',
+        ],
+        'details' => 'Details',
+        'details_placeholder' => 'e.g. The phone number is now 9123 4567',
+        'phone' => 'Your phone (optional)',
+        'phone_placeholder' => 'e.g. 9123 4567',
+        'phone_hint' => 'Only so we can check with you. It is not published.',
+        'send' => 'Send',
+        'sent' => 'Thank you. We will check this and update the stable\'s information if needed.',
+    ],
 ];

@@ -56,6 +56,7 @@ class PostingTest extends TestCase
             '2026_10_13_000001_add_pending_status_to_public_posts',
             '2026_11_01_000002_create_content_reports_table',
             '2026_11_19_000001_add_install_id_to_content_reports',
+            '2026_12_08_000001_add_phone_to_content_reports',
         ] as $migration) {
             (require database_path("migrations/{$migration}.php"))->up();
         }
@@ -441,7 +442,7 @@ class PostingTest extends TestCase
         $this->assertSame(['horses-for-sale', $horse->id, 'fraud'], [ContentReport::sole()->section, ContentReport::sole()->post_id, ContentReport::sole()->reason]);
 
         $this->postJson('/api/v1/reports', ['reason' => 'nonsense'] + $report)->assertUnprocessable()->assertJsonValidationErrors('reason');
-        $this->postJson('/api/v1/reports', ['section' => 'stables'] + $report)->assertUnprocessable()->assertJsonValidationErrors('section');
+        $this->postJson('/api/v1/reports', ['section' => 'clinics'] + $report)->assertUnprocessable()->assertJsonValidationErrors('section');
 
         $horse->update(['status' => 'pending']);
         $this->postJson('/api/v1/reports', $report)->assertNotFound();

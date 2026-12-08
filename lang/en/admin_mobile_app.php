@@ -303,6 +303,7 @@ return [
         'section' => 'Post',
         'reason' => 'Reason',
         'details' => 'Details',
+        'phone' => 'Sender\'s phone',
         'resolve' => 'Mark resolved',
         'sections' => [
             'horses-for-sale' => 'Horse for sale',
@@ -311,6 +312,7 @@ return [
             'transfer-board' => 'Transfer',
             'jockeys' => 'Jockey',
             'trainers' => 'Trainer',
+            'stables' => 'Stable',
         ],
         'reasons' => [
             'spam' => 'Spam',

@@ -56,6 +56,7 @@ class MobileAppAdminTest extends TestCase
             '2026_11_14_000002_create_app_events_table', // the announcements list shows their popup figures
             '2026_11_01_000002_create_content_reports_table',
             '2026_11_19_000001_add_install_id_to_content_reports',
+            '2026_12_08_000001_add_phone_to_content_reports',
             '2026_09_15_100000_create_ad_zones_table',
         ] as $migration) {
             (require database_path("migrations/{$migration}.php"))->up();

@@ -1,0 +1,1513 @@
+[
+  {
+    "slug": "al-bahr-stable",
+    "en_name": "Al Bahr Stable",
+    "ar_name": "اسطبل البحر",
+    "city": "Bawshar",
+    "en_address": null,
+    "ar_address": null,
+    "phone": "96892009161",
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/albahr.stable",
+    "map_link": "https://maps.app.goo.gl/S4pQHN7NzE5dXUKt9",
+    "latitude": 23.6038753,
+    "longitude": 58.3373064,
+    "en_description": "A horse stable in Bawshar, Muscat.",
+    "ar_description": "اسطبل للخيل في ولاية بوشر بمحافظة مسقط.",
+    "opening_hours": null,
+    "is_active": true,
+    "services": []
+  },
+  {
+    "slug": "al-fares-equestrian",
+    "en_name": "Al Fares Equestrian",
+    "ar_name": "مدرسة الفارس لتدريب الفروسية",
+    "city": "Seeb",
+    "en_address": null,
+    "ar_address": null,
+    "phone": "96899341134",
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/alfares_equestrian1",
+    "map_link": "https://maps.app.goo.gl/EsqonYdHwFp5icTd9",
+    "latitude": 23.6552076,
+    "longitude": 58.2139523,
+    "en_description": "An equestrian and riding school in Seeb. Open in the evening most days, and during the day on Fridays.",
+    "ar_description": "مدرسة لتدريب الفروسية وركوب الخيل في ولاية السيب. تستقبل الفرسان مساءً معظم أيام الأسبوع، ونهاراً يوم الجمعة.",
+    "opening_hours": null,
+    "is_active": true,
+    "services": [
+      "Riding Lessons"
+    ]
+  },
+  {
+    "slug": "almursalat-stable",
+    "en_name": "Almursalat Stable",
+    "ar_name": "مربط المرسلات",
+    "city": "Seeb",
+    "en_address": null,
+    "ar_address": null,
+    "phone": "96896644452",
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/almursalat.om",
+    "map_link": "https://maps.app.goo.gl/uPkWpgAnWezCNi7S8",
+    "latitude": 23.65823,
+    "longitude": 58.209373,
+    "en_description": "A horse stable in Seeb whose riders compete in tent pegging and show jumping in Oman.",
+    "ar_description": "مربط للخيل في ولاية السيب، يشارك فرسانه في مسابقات التقاط الأوتاد وقفز الحواجز في سلطنة عُمان.",
+    "opening_hours": {
+      "mon": {
+        "closed": false,
+        "opens_at": "09:00",
+        "closes_at": "23:00"
+      },
+      "tue": {
+        "closed": false,
+        "opens_at": "09:00",
+        "closes_at": "23:00"
+      },
+      "wed": {
+        "closed": false,
+        "opens_at": "09:00",
+        "closes_at": "23:00"
+      },
+      "thu": {
+        "closed": false,
+        "opens_at": "09:00",
+        "closes_at": "23:00"
+      },
+      "fri": {
+        "closed": false,
+        "opens_at": "09:00",
+        "closes_at": "23:00"
+      },
+      "sat": {
+        "closed": false,
+        "opens_at": "09:00",
+        "closes_at": "23:00"
+      },
+      "sun": {
+        "closed": false,
+        "opens_at": "09:00",
+        "closes_at": "23:00"
+      }
+    },
+    "is_active": true,
+    "services": []
+  },
+  {
+    "slug": "horse-palace-equestrian-center",
+    "en_name": "Horse Palace Equestrian Center",
+    "ar_name": "مركز قصر الخيل للفروسية",
+    "city": "Seeb",
+    "en_address": null,
+    "ar_address": null,
+    "phone": "96871593330",
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/horsepalace.om",
+    "map_link": "https://maps.app.goo.gl/cYhgQXg5Kys1wSRx5",
+    "latitude": 23.6719785,
+    "longitude": 58.1958704,
+    "en_description": "An equestrian and horse riding center in Seeb.",
+    "ar_description": "مركز للفروسية وركوب الخيل في ولاية السيب.",
+    "opening_hours": {
+      "mon": {
+        "closed": false,
+        "opens_at": "17:00",
+        "closes_at": "20:00"
+      },
+      "tue": {
+        "closed": false,
+        "opens_at": "17:00",
+        "closes_at": "20:00"
+      },
+      "wed": {
+        "closed": false,
+        "opens_at": "17:00",
+        "closes_at": "20:00"
+      },
+      "thu": {
+        "closed": true
+      },
+      "fri": {
+        "closed": true
+      },
+      "sat": {
+        "closed": false,
+        "opens_at": "17:00",
+        "closes_at": "20:00"
+      },
+      "sun": {
+        "closed": false,
+        "opens_at": "17:00",
+        "closes_at": "20:00"
+      }
+    },
+    "is_active": true,
+    "services": []
+  },
+  {
+    "slug": "as-seeb-equestrian",
+    "en_name": "As Seeb Equestrian",
+    "ar_name": "مدرسة السيب للفروسية",
+    "city": "Seeb",
+    "en_address": "Dama Street",
+    "ar_address": "شارع دما",
+    "phone": "96899826005",
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/as_seeb_equestrian",
+    "map_link": "https://maps.app.goo.gl/b3csrWrKPtL7Fy496",
+    "latitude": 23.6833461,
+    "longitude": 58.1392823,
+    "en_description": "An equestrian school in Seeb whose riders compete in show jumping in Oman.",
+    "ar_description": "مدرسة للفروسية في ولاية السيب، يشارك فرسانها في بطولات قفز الحواجز في سلطنة عُمان.",
+    "opening_hours": {
+      "mon": {
+        "closed": false,
+        "opens_at": "16:00",
+        "closes_at": "21:00"
+      },
+      "tue": {
+        "closed": false,
+        "opens_at": "16:00",
+        "closes_at": "21:00"
+      },
+      "wed": {
+        "closed": false,
+        "opens_at": "16:00",
+        "closes_at": "21:00"
+      },
+      "thu": {
+        "closed": false,
+        "opens_at": "16:00",
+        "closes_at": "21:00"
+      },
+      "fri": {
+        "closed": true
+      },
+      "sat": {
+        "closed": false,
+        "opens_at": "16:00",
+        "closes_at": "21:00"
+      },
+      "sun": {
+        "closed": false,
+        "opens_at": "16:00",
+        "closes_at": "21:00"
+      }
+    },
+    "is_active": true,
+    "services": [
+      "Riding Lessons"
+    ]
+  },
+  {
+    "slug": "qayd-alard",
+    "en_name": "Qayd Alard",
+    "ar_name": "مربط قيد الأرض",
+    "city": "Seeb",
+    "en_address": null,
+    "ar_address": null,
+    "phone": "96890404077",
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/qaydalard",
+    "map_link": "https://maps.app.goo.gl/uHtKof3r6uoSiLk77",
+    "latitude": 23.6858605,
+    "longitude": 58.1331463,
+    "en_description": "A stud for purebred Arabian horses in Seeb.",
+    "ar_description": "مربط للخيول العربية الأصيلة في ولاية السيب.",
+    "opening_hours": null,
+    "is_active": true,
+    "services": []
+  },
+  {
+    "slug": "almuriyat-equestrian",
+    "en_name": "Almuriyat Equestrian",
+    "ar_name": "الموريات للفروسية",
+    "city": "Seeb",
+    "en_address": null,
+    "ar_address": null,
+    "phone": "96895166066",
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/almuriyatequestrian",
+    "map_link": "https://maps.app.goo.gl/Km8GJnPvuefT3fgWA",
+    "latitude": 23.6830074,
+    "longitude": 58.1116773,
+    "en_description": "An equestrian training and riding facility in Seeb.",
+    "ar_description": "منشأة لتدريب الفروسية وركوب الخيل في ولاية السيب.",
+    "opening_hours": {
+      "mon": {
+        "closed": false,
+        "opens_at": "17:00",
+        "closes_at": "21:00"
+      },
+      "tue": {
+        "closed": false,
+        "opens_at": "17:00",
+        "closes_at": "21:00"
+      },
+      "wed": {
+        "closed": false,
+        "opens_at": "17:00",
+        "closes_at": "21:00"
+      },
+      "thu": {
+        "closed": true
+      },
+      "fri": {
+        "closed": true
+      },
+      "sat": {
+        "closed": false,
+        "opens_at": "17:00",
+        "closes_at": "21:00"
+      },
+      "sun": {
+        "closed": false,
+        "opens_at": "17:00",
+        "closes_at": "21:00"
+      }
+    },
+    "is_active": true,
+    "services": [
+      "Riding Lessons"
+    ]
+  },
+  {
+    "slug": "almutamez",
+    "en_name": "Al Mutamiz Equestrian Institute",
+    "ar_name": "معهد المتميز للفروسية",
+    "city": "Seeb",
+    "en_address": null,
+    "ar_address": null,
+    "phone": "96896124508",
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/almutamiz_stud",
+    "map_link": "https://maps.app.goo.gl/ufPM8WdnJR314UiX7",
+    "latitude": 23.6909499,
+    "longitude": 58.0741105,
+    "en_description": "An equestrian and show jumping institute that organises show jumping competitions and has a cooperation agreement with the Oman Equestrian and Racing Federation.",
+    "ar_description": "معهد متخصص في الفروسية وقفز الحواجز، ينظم مسابقات في قفز الحواجز وتربطه اتفاقية تعاون مع الاتحاد العُماني للفروسية والسباق.",
+    "opening_hours": null,
+    "is_active": true,
+    "services": []
+  },
+  {
+    "slug": "asahalah-stables",
+    "en_name": "Asahalah Stables",
+    "ar_name": "اسطبلات السهالة",
+    "city": "Barka",
+    "en_address": "Shakhakhit",
+    "ar_address": "الشخاخيط",
+    "phone": null,
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/asahalah_stable",
+    "map_link": "https://maps.app.goo.gl/4zdiEezNTWHSAjir9",
+    "latitude": 23.6863154,
+    "longitude": 58.0629888,
+    "en_description": "A horse stable in Shakhakhit, Barka.",
+    "ar_description": "اسطبلات للخيل في الشخاخيط بولاية بركاء.",
+    "opening_hours": {
+      "mon": {
+        "closed": false,
+        "opens_at": "09:00",
+        "closes_at": "22:00"
+      },
+      "tue": {
+        "closed": false,
+        "opens_at": "09:00",
+        "closes_at": "22:00"
+      },
+      "wed": {
+        "closed": false,
+        "opens_at": "09:00",
+        "closes_at": "22:00"
+      },
+      "thu": {
+        "closed": false,
+        "opens_at": "09:00",
+        "closes_at": "22:00"
+      },
+      "fri": {
+        "closed": false,
+        "opens_at": "09:00",
+        "closes_at": "22:00"
+      },
+      "sat": {
+        "closed": false,
+        "opens_at": "09:00",
+        "closes_at": "22:00"
+      },
+      "sun": {
+        "closed": false,
+        "opens_at": "09:00",
+        "closes_at": "22:00"
+      }
+    },
+    "is_active": true,
+    "services": []
+  },
+  {
+    "slug": "creo-equestrian",
+    "en_name": "Creo Equestrian & Country Club",
+    "ar_name": "مدرسة الابداع للفروسية",
+    "city": "Barka",
+    "en_address": "Al Rumais, near Halban",
+    "ar_address": "الرميس، قرب حلبان",
+    "phone": "96895540355",
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/creoequestriann",
+    "map_link": "https://maps.app.goo.gl/ofhJEKrqDaFuEjCp6",
+    "latitude": 23.6557375,
+    "longitude": 58.0313906,
+    "en_description": "An equestrian and riding school in Al Rumais with programmes for children and school students. It also takes part in show jumping.",
+    "ar_description": "مدرسة للفروسية وركوب الخيل في الرميس، تقدم برامج للصغار وطلبة المدارس وتشارك في مسابقات قفز الحواجز.",
+    "opening_hours": {
+      "mon": {
+        "closed": false,
+        "opens_at": "08:00",
+        "closes_at": "22:00"
+      },
+      "tue": {
+        "closed": false,
+        "opens_at": "08:00",
+        "closes_at": "22:00"
+      },
+      "wed": {
+        "closed": false,
+        "opens_at": "08:00",
+        "closes_at": "22:00"
+      },
+      "thu": {
+        "closed": false,
+        "opens_at": "08:00",
+        "closes_at": "22:00"
+      },
+      "fri": {
+        "closed": false,
+        "opens_at": "08:00",
+        "closes_at": "22:00"
+      },
+      "sat": {
+        "closed": false,
+        "opens_at": "08:00",
+        "closes_at": "22:00"
+      },
+      "sun": {
+        "closed": true
+      }
+    },
+    "is_active": true,
+    "services": [
+      "Riding Lessons"
+    ]
+  },
+  {
+    "slug": "al-wasayef-stables",
+    "en_name": "Al Wasayef Equestrian Training Stables",
+    "ar_name": "اسطبلات الوصايف لتدريب الفروسية",
+    "city": "Barka",
+    "en_address": "Hayy Asim",
+    "ar_address": "حي عاصم",
+    "phone": "96895955946",
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/alwasayef_stables",
+    "map_link": "https://maps.app.goo.gl/ZadgaxjLy5Y3vcz58",
+    "latitude": 23.6949602,
+    "longitude": 57.9538827,
+    "en_description": "Equestrian training stables in Hayy Asim, Barka.",
+    "ar_description": "اسطبلات لتدريب الفروسية في حي عاصم بولاية بركاء.",
+    "opening_hours": null,
+    "is_active": true,
+    "services": [
+      "Riding Lessons"
+    ]
+  },
+  {
+    "slug": "alwatan-stable",
+    "en_name": "Alwatan Stable",
+    "ar_name": "اسطبل الوطن",
+    "city": "Barka",
+    "en_address": "Al Faghira",
+    "ar_address": "الفاغرة",
+    "phone": "96877459964",
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/alwatan.stable",
+    "map_link": "https://maps.app.goo.gl/yUE4s972akaCFtaVA",
+    "latitude": 23.636052,
+    "longitude": 58.0062123,
+    "en_description": "A horse stable in Al Faghira, Barka.",
+    "ar_description": "اسطبل للخيل في الفاغرة بولاية بركاء.",
+    "opening_hours": null,
+    "is_active": true,
+    "services": []
+  },
+  {
+    "slug": "al-toubi-equestrian-club",
+    "en_name": "Al Toubi Equestrian Club",
+    "ar_name": "نادي التوبي للفروسية",
+    "city": "Barka",
+    "en_address": null,
+    "ar_address": null,
+    "phone": "96898998858",
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/altobi_equestrian_club",
+    "map_link": "https://maps.app.goo.gl/HcckQJLubzjs6dq29",
+    "latitude": 23.6303122,
+    "longitude": 57.8934035,
+    "en_description": "An equestrian training club in Barka.",
+    "ar_description": "نادٍ لتدريب الفروسية في ولاية بركاء.",
+    "opening_hours": {
+      "mon": {
+        "closed": false,
+        "opens_at": "16:00",
+        "closes_at": "22:00"
+      },
+      "tue": {
+        "closed": false,
+        "opens_at": "16:00",
+        "closes_at": "22:00"
+      },
+      "wed": {
+        "closed": false,
+        "opens_at": "16:00",
+        "closes_at": "22:00"
+      },
+      "thu": {
+        "closed": false,
+        "opens_at": "16:00",
+        "closes_at": "22:00"
+      },
+      "fri": {
+        "closed": true
+      },
+      "sat": {
+        "closed": false,
+        "opens_at": "16:00",
+        "closes_at": "22:00"
+      },
+      "sun": {
+        "closed": false,
+        "opens_at": "16:00",
+        "closes_at": "22:00"
+      }
+    },
+    "is_active": true,
+    "services": [
+      "Riding Lessons"
+    ]
+  },
+  {
+    "slug": "al-falahi-equestrian-school",
+    "en_name": "Al Falahi Equestrian School",
+    "ar_name": "مدرسة الفلاحي لتعليم الفروسية",
+    "city": "Barka",
+    "en_address": null,
+    "ar_address": null,
+    "phone": null,
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/alfalahi.equestrian",
+    "map_link": "https://maps.app.goo.gl/9oFKsXEJCtYiVHcL8",
+    "latitude": 23.635873,
+    "longitude": 57.8845942,
+    "en_description": "A riding and equestrian training school in Barka.",
+    "ar_description": "مدرسة لتعليم الفروسية وتدريبها في ولاية بركاء.",
+    "opening_hours": null,
+    "is_active": true,
+    "services": [
+      "Riding Lessons"
+    ]
+  },
+  {
+    "slug": "sawahal-al-khayl",
+    "en_name": "Sawahal Al Khayl",
+    "ar_name": "نادي سواحل الخيل",
+    "city": "Seeb",
+    "en_address": "Near Al Sahwa Park",
+    "ar_address": "قرب حديقة الصحوة",
+    "phone": "96894747664",
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/sawahal_alkhayl_club",
+    "map_link": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJfZvRyM_9jT4Rgu0nhHUuALg",
+    "latitude": null,
+    "longitude": null,
+    "en_description": "A horse riding club near Al Sahwa Park in Muscat.",
+    "ar_description": "نادٍ لركوب الخيل قرب حديقة الصحوة في مسقط.",
+    "opening_hours": {
+      "mon": {
+        "closed": false,
+        "opens_at": "17:00",
+        "closes_at": "21:00"
+      },
+      "tue": {
+        "closed": false,
+        "opens_at": "17:00",
+        "closes_at": "21:00"
+      },
+      "wed": {
+        "closed": false,
+        "opens_at": "17:00",
+        "closes_at": "21:00"
+      },
+      "thu": {
+        "closed": false,
+        "opens_at": "17:00",
+        "closes_at": "21:00"
+      },
+      "fri": {
+        "closed": true
+      },
+      "sat": {
+        "closed": false,
+        "opens_at": "18:00",
+        "closes_at": "21:00"
+      },
+      "sun": {
+        "closed": false,
+        "opens_at": "17:00",
+        "closes_at": "21:00"
+      }
+    },
+    "is_active": true,
+    "services": [
+      "Riding Lessons"
+    ]
+  },
+  {
+    "slug": "al-makarim-equestrian-school",
+    "en_name": "Al Makarim Equestrian Training School",
+    "ar_name": "مدرسة المكارم لتدريب الفروسية",
+    "city": "Seeb",
+    "en_address": null,
+    "ar_address": null,
+    "phone": "96897817171",
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/almakarem_equestrian",
+    "map_link": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJhXonmPL7jT4RkEOADtu3IaQ",
+    "latitude": null,
+    "longitude": null,
+    "en_description": "An equestrian training school in Seeb.",
+    "ar_description": "مدرسة لتدريب الفروسية في ولاية السيب.",
+    "opening_hours": {
+      "mon": {
+        "closed": false,
+        "opens_at": "05:00",
+        "closes_at": "20:00"
+      },
+      "tue": {
+        "closed": false,
+        "opens_at": "05:00",
+        "closes_at": "20:00"
+      },
+      "wed": {
+        "closed": false,
+        "opens_at": "05:00",
+        "closes_at": "20:00"
+      },
+      "thu": {
+        "closed": false,
+        "opens_at": "05:00",
+        "closes_at": "20:00"
+      },
+      "fri": {
+        "closed": false,
+        "opens_at": "05:00",
+        "closes_at": "20:00"
+      },
+      "sat": {
+        "closed": false,
+        "opens_at": "05:00",
+        "closes_at": "20:00"
+      },
+      "sun": {
+        "closed": false,
+        "opens_at": "05:00",
+        "closes_at": "20:00"
+      }
+    },
+    "is_active": true,
+    "services": [
+      "Riding Lessons"
+    ]
+  },
+  {
+    "slug": "yiti-equestrian",
+    "en_name": "Yiti Equestrian",
+    "ar_name": "فروسية يتي",
+    "city": "Muscat",
+    "en_address": "Yiti",
+    "ar_address": "يتي",
+    "phone": "96896656336",
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/bandar_yeti",
+    "map_link": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ4VuasOXzkT4RIANCZOeGRfQ",
+    "latitude": null,
+    "longitude": null,
+    "en_description": "An equestrian place in the coastal village of Yiti, Muscat.",
+    "ar_description": "وجهة للفروسية في قرية يتي الساحلية بمحافظة مسقط.",
+    "opening_hours": null,
+    "is_active": true,
+    "services": []
+  },
+  {
+    "slug": "al-sawadi-stable",
+    "en_name": "Al Sawadi Equestrian Stable",
+    "ar_name": "إسطبل السوادي للفروسية",
+    "city": "Barka",
+    "en_address": "Al Sawadi",
+    "ar_address": "السوادي",
+    "phone": "96895600283",
+    "email": null,
+    "website_url": "https://horseridingmuscat.com",
+    "instagram_url": "https://www.instagram.com/alsawadi_stable",
+    "map_link": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ68WdpEzJjT4RpKrChlfQkbs",
+    "latitude": null,
+    "longitude": null,
+    "en_description": "Guided beach rides in Al Sawadi, Barka, for riders of different levels.",
+    "ar_description": "جولات ركوب خيل على شاطئ السوادي بولاية بركاء، لمختلف المستويات.",
+    "opening_hours": {
+      "mon": {
+        "closed": false,
+        "opens_at": "05:30",
+        "closes_at": "19:00"
+      },
+      "tue": {
+        "closed": false,
+        "opens_at": "05:30",
+        "closes_at": "19:00"
+      },
+      "wed": {
+        "closed": false,
+        "opens_at": "05:30",
+        "closes_at": "19:00"
+      },
+      "thu": {
+        "closed": false,
+        "opens_at": "05:30",
+        "closes_at": "19:00"
+      },
+      "fri": {
+        "closed": false,
+        "opens_at": "05:30",
+        "closes_at": "19:00"
+      },
+      "sat": {
+        "closed": false,
+        "opens_at": "05:30",
+        "closes_at": "19:00"
+      },
+      "sun": {
+        "closed": false,
+        "opens_at": "05:30",
+        "closes_at": "19:00"
+      }
+    },
+    "is_active": true,
+    "services": [
+      "Beach & Trail Rides"
+    ]
+  },
+  {
+    "slug": "horse-park",
+    "en_name": "Horse Park",
+    "ar_name": "هورس بارك",
+    "city": "Barka",
+    "en_address": "Al Rumais",
+    "ar_address": "الرميس",
+    "phone": "96871990060",
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/horse__park",
+    "map_link": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJN6FKTwDdjT4R4iNhyi8oZZM",
+    "latitude": null,
+    "longitude": null,
+    "en_description": "A place for horse lovers and visitors in Al Rumais, Barka.",
+    "ar_description": "وجهة لمحبي الخيل والزوار في الرميس بولاية بركاء.",
+    "opening_hours": null,
+    "is_active": true,
+    "services": []
+  },
+  {
+    "slug": "mojo-equestrian-centre",
+    "en_name": "MOJO Equestrian Centre",
+    "ar_name": "مركز موجو للفروسية",
+    "city": "Barka",
+    "en_address": "Al Rumais",
+    "ar_address": "الرميس",
+    "phone": "96877741333",
+    "email": "info@mojoequestrian.com",
+    "website_url": "https://mojoequestrian.com",
+    "instagram_url": "https://www.instagram.com/mojo_equestrian_centre",
+    "map_link": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJzYhWpA7djT4RMhsV65olGjI",
+    "latitude": null,
+    "longitude": null,
+    "en_description": "A riding school, show jumping and dressage centre in Al Rumais, Barka. It offers horse boarding, horse rental, school trips and birthday parties, and has a competition arena, a classroom and a café.",
+    "ar_description": "مركز لتعليم ركوب الخيل وقفز الحواجز والترويض في الرميس بولاية بركاء. يقدم إيواء الخيل وتأجيرها والرحلات المدرسية وحفلات أعياد الميلاد، ويضم ميدان مسابقات وقاعة دراسية ومقهى.",
+    "opening_hours": {
+      "mon": {
+        "closed": false,
+        "opens_at": "08:00",
+        "closes_at": "21:00"
+      },
+      "tue": {
+        "closed": false,
+        "opens_at": "08:00",
+        "closes_at": "21:00"
+      },
+      "wed": {
+        "closed": false,
+        "opens_at": "08:00",
+        "closes_at": "21:00"
+      },
+      "thu": {
+        "closed": false,
+        "opens_at": "08:00",
+        "closes_at": "21:00"
+      },
+      "fri": {
+        "closed": true
+      },
+      "sat": {
+        "closed": false,
+        "opens_at": "08:00",
+        "closes_at": "21:00"
+      },
+      "sun": {
+        "closed": false,
+        "opens_at": "08:00",
+        "closes_at": "21:00"
+      }
+    },
+    "is_active": true,
+    "services": [
+      "Riding Lessons",
+      "Training",
+      "Boarding"
+    ]
+  },
+  {
+    "slug": "jabreen-equestrian-center",
+    "en_name": "Jabreen Equestrian Center",
+    "ar_name": "مركز جبرين للفروسية",
+    "city": "Barka",
+    "en_address": null,
+    "ar_address": null,
+    "phone": "96894240660",
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/jabreen_equestrian_center_jec",
+    "map_link": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJE_Arr2fbjT4R3QVkUbDfxUI",
+    "latitude": null,
+    "longitude": null,
+    "en_description": "An equestrian center in Barka.",
+    "ar_description": "مركز للفروسية في ولاية بركاء.",
+    "opening_hours": null,
+    "is_active": true,
+    "services": []
+  },
+  {
+    "slug": "summer-stables",
+    "en_name": "Summer Stables",
+    "ar_name": "إسطبلات الصيف",
+    "city": "Barka",
+    "en_address": null,
+    "ar_address": null,
+    "phone": "96895656010",
+    "email": null,
+    "website_url": "https://summerstables.simplybook.me/v2/",
+    "instagram_url": "https://www.instagram.com/summer_stables_om",
+    "map_link": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJp5-p39rFjT4RCzDlxxc1zzE",
+    "latitude": null,
+    "longitude": null,
+    "en_description": "Stables in Barka that take bookings online.",
+    "ar_description": "إسطبلات في ولاية بركاء تستقبل الحجوزات عبر الإنترنت.",
+    "opening_hours": {
+      "mon": {
+        "closed": false,
+        "opens_at": "08:00",
+        "closes_at": "20:00"
+      },
+      "tue": {
+        "closed": false,
+        "opens_at": "08:00",
+        "closes_at": "20:00"
+      },
+      "wed": {
+        "closed": false,
+        "opens_at": "08:00",
+        "closes_at": "20:00"
+      },
+      "thu": {
+        "closed": false,
+        "opens_at": "08:00",
+        "closes_at": "20:00"
+      },
+      "fri": {
+        "closed": true
+      },
+      "sat": {
+        "closed": false,
+        "opens_at": "08:00",
+        "closes_at": "20:00"
+      },
+      "sun": {
+        "closed": false,
+        "opens_at": "08:00",
+        "closes_at": "20:00"
+      }
+    },
+    "is_active": true,
+    "services": []
+  },
+  {
+    "slug": "olympic-equestrian-training-centre",
+    "en_name": "Olympic Equestrian Training Centre",
+    "ar_name": "المركز الأولمبي لتدريب الفروسية",
+    "city": "Barka",
+    "en_address": "Aflaj",
+    "ar_address": "الأفلاج",
+    "phone": "96894918963",
+    "email": "olympicequestrian.tc@gmail.com",
+    "website_url": "https://oetc-oman.com",
+    "instagram_url": "https://www.instagram.com/oetc.oman",
+    "map_link": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ2-nAsvTdjT4RBxy45emXgZo",
+    "latitude": null,
+    "longitude": null,
+    "en_description": "A show jumping training centre in Barka. It offers training and coaching courses, and livery with daily care and exercise.",
+    "ar_description": "مركز لتدريب قفز الحواجز في ولاية بركاء. يقدم دورات تدريبية، وإيواء الخيل مع العناية والتمرين.",
+    "opening_hours": null,
+    "is_active": true,
+    "services": [
+      "Training",
+      "Boarding",
+      "Exercise & Turnout"
+    ]
+  },
+  {
+    "slug": "aa-stable",
+    "en_name": "AA Stable",
+    "ar_name": "إسطبل AA",
+    "city": "Barka",
+    "en_address": "Al Rumais",
+    "ar_address": "الرميس",
+    "phone": "96895621997",
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/aa.stables",
+    "map_link": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJzWbzPKDpjT4RL7B91nrsKus",
+    "latitude": null,
+    "longitude": null,
+    "en_description": "A horse stable in Al Rumais, Barka.",
+    "ar_description": "إسطبل للخيل في الرميس بولاية بركاء.",
+    "opening_hours": {
+      "mon": {
+        "closed": false,
+        "opens_at": "07:00",
+        "closes_at": "22:00"
+      },
+      "tue": {
+        "closed": false,
+        "opens_at": "07:00",
+        "closes_at": "22:00"
+      },
+      "wed": {
+        "closed": false,
+        "opens_at": "07:00",
+        "closes_at": "21:00"
+      },
+      "thu": {
+        "closed": false,
+        "opens_at": "07:00",
+        "closes_at": "21:00"
+      },
+      "fri": {
+        "closed": true
+      },
+      "sat": {
+        "closed": false,
+        "opens_at": "07:00",
+        "closes_at": "21:00"
+      },
+      "sun": {
+        "closed": false,
+        "opens_at": "07:00",
+        "closes_at": "23:59"
+      }
+    },
+    "is_active": true,
+    "services": []
+  },
+  {
+    "slug": "sohar-club-equestrian-school",
+    "en_name": "Sohar Club Academy for Talents - Equestrian School",
+    "ar_name": "أكاديمية نادي صحار للمواهب - مدرسة الفروسية",
+    "city": "Sohar",
+    "en_address": "Al Hambar",
+    "ar_address": "الهمبار",
+    "phone": "96896585265",
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/sscacademy_om",
+    "map_link": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJw69Dv-Fbiz4RTIynDek--Y8",
+    "latitude": null,
+    "longitude": null,
+    "en_description": "The equestrian school of Sohar Club's talent academy, for young riders.",
+    "ar_description": "مدرسة الفروسية في أكاديمية نادي صحار للمواهب، لتدريب الناشئة.",
+    "opening_hours": null,
+    "is_active": true,
+    "services": [
+      "Riding Lessons"
+    ]
+  },
+  {
+    "slug": "albayan-horse-riding-school",
+    "en_name": "Albayan Horse Riding School at Nizwa Club",
+    "ar_name": "مدرسة البيان لتعليم الفروسية بنادي نزوى",
+    "city": "Nizwa",
+    "en_address": "Nizwa Club",
+    "ar_address": "نادي نزوى",
+    "phone": "96893345616",
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/albayan_equestrian_school_1",
+    "map_link": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJIwo6x-7xjj4RgUDv0OD7u2s",
+    "latitude": null,
+    "longitude": null,
+    "en_description": "A riding school founded in 2017 and licensed by the Oman Equestrian Federation. It trains beginners, experienced riders, women and riders with disabilities.",
+    "ar_description": "مدرسة فروسية تأسست عام 2017 ومرخصة من الاتحاد العُماني للفروسية. تدرب المبتدئين والمتقدمين والنساء وذوي الإعاقة.",
+    "opening_hours": {
+      "mon": {
+        "closed": false,
+        "opens_at": "16:00",
+        "closes_at": "19:00"
+      },
+      "tue": {
+        "closed": false,
+        "opens_at": "16:00",
+        "closes_at": "19:00"
+      },
+      "wed": {
+        "closed": false,
+        "opens_at": "16:00",
+        "closes_at": "19:00"
+      },
+      "thu": {
+        "closed": false,
+        "opens_at": "16:00",
+        "closes_at": "19:00"
+      },
+      "fri": {
+        "closed": false,
+        "opens_at": "16:00",
+        "closes_at": "19:00"
+      },
+      "sat": {
+        "closed": false,
+        "opens_at": "16:00",
+        "closes_at": "19:00"
+      },
+      "sun": {
+        "closed": false,
+        "opens_at": "16:00",
+        "closes_at": "19:00"
+      }
+    },
+    "is_active": true,
+    "services": [
+      "Riding Lessons"
+    ]
+  },
+  {
+    "slug": "reef-ibri-stable",
+    "en_name": "Reef Ibri Stable",
+    "ar_name": "اسطبل ريف عبري",
+    "city": "Ibri",
+    "en_address": null,
+    "ar_address": null,
+    "phone": "96891239093",
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/reef_ibri_stable",
+    "map_link": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJr9FyHQDfiz4RppCBYQHThOQ",
+    "latitude": null,
+    "longitude": null,
+    "en_description": "A horse stable in Ibri.",
+    "ar_description": "اسطبل للخيل في ولاية عبري.",
+    "opening_hours": null,
+    "is_active": true,
+    "services": []
+  },
+  {
+    "slug": "ibri-stud",
+    "en_name": "Ibri Stud",
+    "ar_name": "مربط عبري للخيول العربية",
+    "city": "Ibri",
+    "en_address": null,
+    "ar_address": null,
+    "phone": "96895500015",
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/ibri_stud",
+    "map_link": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJk4Xly9zfiz4RgaO99l3rZJw",
+    "latitude": null,
+    "longitude": null,
+    "en_description": "A stud for Arabian horses in Ibri.",
+    "ar_description": "مربط للخيول العربية في ولاية عبري.",
+    "opening_hours": {
+      "mon": {
+        "closed": false,
+        "opens_at": "06:00",
+        "closes_at": "18:00"
+      },
+      "tue": {
+        "closed": false,
+        "opens_at": "06:00",
+        "closes_at": "18:00"
+      },
+      "wed": {
+        "closed": false,
+        "opens_at": "06:00",
+        "closes_at": "18:00"
+      },
+      "thu": {
+        "closed": false,
+        "opens_at": "06:00",
+        "closes_at": "18:00"
+      },
+      "fri": {
+        "closed": false,
+        "opens_at": "06:00",
+        "closes_at": "18:00"
+      },
+      "sat": {
+        "closed": false,
+        "opens_at": "06:00",
+        "closes_at": "18:00"
+      },
+      "sun": {
+        "closed": false,
+        "opens_at": "06:00",
+        "closes_at": "18:00"
+      }
+    },
+    "is_active": true,
+    "services": []
+  },
+  {
+    "slug": "dhirab-al-nasr-equestrian",
+    "en_name": "Dhirab Al Nasr Equestrian",
+    "ar_name": "مركز ضراب النصر للفروسية",
+    "city": "Al Buraimi",
+    "en_address": null,
+    "ar_address": null,
+    "phone": null,
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/db.alnassr",
+    "map_link": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJT1MUWgC1ij4Rke39jWAYPjg",
+    "latitude": null,
+    "longitude": null,
+    "en_description": "An equestrian center in Al Buraimi.",
+    "ar_description": "مركز للفروسية في البريمي.",
+    "opening_hours": null,
+    "is_active": true,
+    "services": []
+  },
+  {
+    "slug": "bin-asim-equestrian-institute",
+    "en_name": "Bin Asim Equestrian Institute",
+    "ar_name": "معهد ابن عاصم لتعليم الفروسية",
+    "city": "Salalah",
+    "en_address": null,
+    "ar_address": null,
+    "phone": "96899624058",
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/binasim__salyyem",
+    "map_link": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJt27dPgDf0z0Rb5NCsBL_lLo",
+    "latitude": null,
+    "longitude": null,
+    "en_description": "A riding institute in Salalah that also takes part in parades and national events. Daily sessions: 5:30-7:30 in the morning and 5:30-9:00 in the evening.",
+    "ar_description": "معهد لتعليم الفروسية في صلالة، يشارك في المسيرات والمناسبات الوطنية. الحصص يومياً من 5:30 إلى 7:30 صباحاً ومن 5:30 إلى 9:00 مساءً.",
+    "opening_hours": null,
+    "is_active": true,
+    "services": [
+      "Riding Lessons"
+    ]
+  },
+  {
+    "slug": "al-shumookh-equestrian-stable",
+    "en_name": "Al Shumookh Equestrian Stable",
+    "ar_name": "اسطبل الشموخ للفروسية",
+    "city": "Salalah",
+    "en_address": null,
+    "ar_address": null,
+    "phone": "96890115353",
+    "email": null,
+    "website_url": null,
+    "instagram_url": null,
+    "map_link": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJM48jOQDf0z0RR1RohOWl53Q",
+    "latitude": null,
+    "longitude": null,
+    "en_description": "An equestrian stable in Salalah.",
+    "ar_description": "اسطبل للفروسية في صلالة.",
+    "opening_hours": null,
+    "is_active": true,
+    "services": []
+  },
+  {
+    "slug": "al-dahariz-stables",
+    "en_name": "Al Dahariz Stables",
+    "ar_name": "اسطبلات الدهاريز للفروسية",
+    "city": "Salalah",
+    "en_address": "Al Dahariz",
+    "ar_address": "الدهاريز",
+    "phone": "96899499557",
+    "email": null,
+    "website_url": null,
+    "instagram_url": null,
+    "map_link": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ8defD4Df0z0R_szJqqSmWhE",
+    "latitude": null,
+    "longitude": null,
+    "en_description": "Equestrian stables in Al Dahariz, Salalah.",
+    "ar_description": "اسطبلات للفروسية في الدهاريز بصلالة.",
+    "opening_hours": null,
+    "is_active": true,
+    "services": []
+  },
+  {
+    "slug": "taj-al-faris-stable",
+    "en_name": "Taj Al Faris Stable",
+    "ar_name": "اسطبل تاج الفارس",
+    "city": "Salalah",
+    "en_address": null,
+    "ar_address": null,
+    "phone": "96898294489",
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/taj_alfars",
+    "map_link": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJe-AHPADf0z0RzGYVmPbS5JI",
+    "latitude": null,
+    "longitude": null,
+    "en_description": "A horse stable in Salalah.",
+    "ar_description": "اسطبل للخيل في صلالة.",
+    "opening_hours": null,
+    "is_active": true,
+    "services": []
+  },
+  {
+    "slug": "sand-ranch",
+    "en_name": "Sand Ranch",
+    "ar_name": "ساند رانش",
+    "city": "Bawshar",
+    "en_address": null,
+    "ar_address": null,
+    "phone": "96899139989",
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/sandranch.om",
+    "map_link": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJM25-W4f_kT4RtVgI8_Gt92M",
+    "latitude": null,
+    "longitude": null,
+    "en_description": "A horse riding place in Muscat. Contact them to arrange your visit.",
+    "ar_description": "وجهة لركوب الخيل في مسقط. تواصل معهم لترتيب زيارتك.",
+    "opening_hours": null,
+    "is_active": true,
+    "services": []
+  },
+  {
+    "slug": "alnaabi-stables",
+    "en_name": "Al Naabi Stables",
+    "ar_name": "اسطبلات الناعبي",
+    "city": "Barka",
+    "en_address": null,
+    "ar_address": null,
+    "phone": "96896100441",
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/alnaabi_stables",
+    "map_link": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJleVzDzDFjT4R5yZi28LX5Og",
+    "latitude": null,
+    "longitude": null,
+    "en_description": "Horse stables in Barka.",
+    "ar_description": "اسطبلات للخيل في ولاية بركاء.",
+    "opening_hours": null,
+    "is_active": true,
+    "services": []
+  },
+  {
+    "slug": "bin-issa-stable",
+    "en_name": "Bin Issa Stable",
+    "ar_name": "إسطبل بن عيسى",
+    "city": "Barka",
+    "en_address": null,
+    "ar_address": null,
+    "phone": null,
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/bin.issa.stable",
+    "map_link": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJjbxvOgDFjT4R69v6xRYvmyk",
+    "latitude": null,
+    "longitude": null,
+    "en_description": "A horse stable in Barka.",
+    "ar_description": "إسطبل للخيل في ولاية بركاء.",
+    "opening_hours": null,
+    "is_active": true,
+    "services": []
+  },
+  {
+    "slug": "al-najem-stud",
+    "en_name": "Al Najem Stud",
+    "ar_name": "مربط النجم",
+    "city": "Al Amerat",
+    "en_address": null,
+    "ar_address": null,
+    "phone": "96899636693",
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/alnajem_stud",
+    "map_link": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJZenTDSH7kT4ReodqGr0qNMY",
+    "latitude": null,
+    "longitude": null,
+    "en_description": "A stud in Al Amerat. Open daily 6:00-9:00 in the morning and 4:00-9:00 in the evening.",
+    "ar_description": "مربط للخيل في ولاية العامرات. يفتح يومياً من 6:00 إلى 9:00 صباحاً ومن 4:00 إلى 9:00 مساءً.",
+    "opening_hours": null,
+    "is_active": true,
+    "services": []
+  },
+  {
+    "slug": "al-mahir-equestrian-stable",
+    "en_name": "Al Mahir Equestrian Stable",
+    "ar_name": "اسطبل الماهر للفروسية",
+    "city": "Bawshar",
+    "en_address": null,
+    "ar_address": null,
+    "phone": "96877559606",
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/almaher_equestrian",
+    "map_link": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJgeuafwABjj4R9qUDBxsCjrU",
+    "latitude": null,
+    "longitude": null,
+    "en_description": "An equestrian stable in Bawshar, Muscat.",
+    "ar_description": "اسطبل للفروسية في ولاية بوشر بمحافظة مسقط.",
+    "opening_hours": {
+      "mon": {
+        "closed": false,
+        "opens_at": "10:00",
+        "closes_at": "22:00"
+      },
+      "tue": {
+        "closed": false,
+        "opens_at": "10:00",
+        "closes_at": "22:00"
+      },
+      "wed": {
+        "closed": false,
+        "opens_at": "10:00",
+        "closes_at": "22:00"
+      },
+      "thu": {
+        "closed": false,
+        "opens_at": "10:00",
+        "closes_at": "22:00"
+      },
+      "fri": {
+        "closed": false,
+        "opens_at": "10:00",
+        "closes_at": "22:00"
+      },
+      "sat": {
+        "closed": false,
+        "opens_at": "10:00",
+        "closes_at": "22:00"
+      },
+      "sun": {
+        "closed": false,
+        "opens_at": "10:00",
+        "closes_at": "22:00"
+      }
+    },
+    "is_active": true,
+    "services": []
+  },
+  {
+    "slug": "al-sabqi-equestrian",
+    "en_name": "Al Sabqi Equestrian",
+    "ar_name": "مدرسة السابقي للفروسية",
+    "city": "Bawshar",
+    "en_address": null,
+    "ar_address": null,
+    "phone": "96892071858",
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/alsabqi_equestrian",
+    "map_link": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJST253aT_kT4ROIZWQLvY-Cw",
+    "latitude": null,
+    "longitude": null,
+    "en_description": "A riding school in Muscat that also runs riding tours on the beach and the sands.",
+    "ar_description": "مدرسة لتعليم الفروسية في مسقط، تنظم أيضاً جولات ركوب على البحر والرمال.",
+    "opening_hours": null,
+    "is_active": true,
+    "services": [
+      "Riding Lessons",
+      "Beach & Trail Rides"
+    ]
+  },
+  {
+    "slug": "shomookh-horse-riding-field",
+    "en_name": "Shomookh Horse Riding Field",
+    "ar_name": "مربط الشموخ",
+    "city": "Sohar",
+    "en_address": null,
+    "ar_address": null,
+    "phone": "96895695130",
+    "email": null,
+    "website_url": null,
+    "instagram_url": null,
+    "map_link": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJPypsvPNFiz4R0gWdXtdJ59Y",
+    "latitude": null,
+    "longitude": null,
+    "en_description": "A horse riding field in Sohar.",
+    "ar_description": "ميدان لركوب الخيل في ولاية صحار.",
+    "opening_hours": {
+      "mon": {
+        "closed": false,
+        "opens_at": "15:40",
+        "closes_at": "19:30"
+      },
+      "tue": {
+        "closed": false,
+        "opens_at": "15:40",
+        "closes_at": "19:30"
+      },
+      "wed": {
+        "closed": false,
+        "opens_at": "15:40",
+        "closes_at": "19:30"
+      },
+      "thu": {
+        "closed": false,
+        "opens_at": "15:40",
+        "closes_at": "19:30"
+      },
+      "fri": {
+        "closed": false,
+        "opens_at": "15:40",
+        "closes_at": "19:30"
+      },
+      "sat": {
+        "closed": false,
+        "opens_at": "15:40",
+        "closes_at": "19:30"
+      },
+      "sun": {
+        "closed": false,
+        "opens_at": "15:40",
+        "closes_at": "19:30"
+      }
+    },
+    "is_active": true,
+    "services": []
+  },
+  {
+    "slug": "rasan-arabians",
+    "en_name": "Rasan Arabians",
+    "ar_name": "مربط رسن للخيل العربية الأصيلة",
+    "city": "Sohar",
+    "en_address": "Kashmir Street",
+    "ar_address": "شارع كشمير",
+    "phone": "96893534846",
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/rasan.ar",
+    "map_link": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJOUYrGABFiz4R7CXFsM8J9HU",
+    "latitude": null,
+    "longitude": null,
+    "en_description": "A stud for purebred Arabian horses in Sohar. Open in the evening, closed on Fridays.",
+    "ar_description": "مربط للخيل العربية الأصيلة في ولاية صحار. يفتح مساءً ويغلق يوم الجمعة.",
+    "opening_hours": null,
+    "is_active": true,
+    "services": []
+  },
+  {
+    "slug": "al-said-equestrian-school",
+    "en_name": "Al Said Equestrian School",
+    "ar_name": "مدرسة آل سعيد للفروسية",
+    "city": "Barka",
+    "en_address": null,
+    "ar_address": null,
+    "phone": null,
+    "email": null,
+    "website_url": null,
+    "instagram_url": null,
+    "map_link": null,
+    "latitude": null,
+    "longitude": null,
+    "en_description": "An equestrian school opened in 2014 at Al Said Stables in Barka, focused on show jumping.",
+    "ar_description": "مدرسة للفروسية افتتحت عام 2014 في إسطبلات آل سعيد بولاية بركاء، وتركز على قفز الحواجز.",
+    "opening_hours": null,
+    "is_active": false,
+    "services": [
+      "Riding Lessons"
+    ]
+  },
+  {
+    "slug": "horsera-equestrian-club",
+    "en_name": "Horsera Equestrian Club",
+    "ar_name": "نادي هورسيرا للفروسية",
+    "city": "Barka",
+    "en_address": null,
+    "ar_address": null,
+    "phone": null,
+    "email": null,
+    "website_url": null,
+    "instagram_url": null,
+    "map_link": null,
+    "latitude": null,
+    "longitude": null,
+    "en_description": "An equestrian club in Barka that hosts show jumping competitions.",
+    "ar_description": "نادٍ للفروسية في ولاية بركاء يستضيف مسابقات قفز الحواجز.",
+    "opening_hours": null,
+    "is_active": false,
+    "services": []
+  },
+  {
+    "slug": "qurum-riding-school",
+    "en_name": "Qurum Riding School",
+    "ar_name": "مدرسة القرم للفروسية",
+    "city": "Bawshar",
+    "en_address": "Al Qurum",
+    "ar_address": "القرم",
+    "phone": "96898081820",
+    "email": null,
+    "website_url": null,
+    "instagram_url": "https://www.instagram.com/qurum_equestrian",
+    "map_link": null,
+    "latitude": null,
+    "longitude": null,
+    "en_description": "A riding school next to Qurum Natural Park, open since 1997.",
+    "ar_description": "مدرسة لركوب الخيل بجوار حديقة القرم الطبيعية، تعمل منذ عام 1997.",
+    "opening_hours": null,
+    "is_active": false,
+    "services": [
+      "Riding Lessons"
+    ]
+  }
+]
