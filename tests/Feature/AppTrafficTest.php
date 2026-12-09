@@ -58,6 +58,69 @@ class AppTrafficTest extends TestCase
         $this->assertSame(1, $r['sections']['admin_mobile_app.features.stables']);
     }
 
+    public function test_periods_follow_google_analytics_presets(): void
+    {
+        $range = fn (string $period, ?string $from = null, ?string $to = null) => array_map(fn ($day) => $day->toDateString(), AppTraffic::range($period, $from, $to));
+
+        $this->assertSame(['2026-12-07', '2026-12-07'], $range('today'));
+        $this->assertSame(['2026-12-06', '2026-12-06'], $range('yesterday'));
+        $this->assertSame(['2026-12-01', '2026-12-07'], $range('last_7'));
+        $this->assertSame(['2026-11-01', '2026-11-30'], $range('last_month'));
+        $this->assertSame(['2026-01-01', '2026-12-07'], $range('this_year'));
+        $this->assertSame(['2026-11-08', '2026-12-07'], $range('nonsense'));
+        // a custom range is put in order, ends today at the latest and keeps its last MAX_DAYS days
+        $this->assertSame(['2026-09-01', '2026-12-06'], $range('custom', '2026-12-06', '2026-09-01'));
+        $this->assertSame(['2026-12-01', '2026-12-07'], $range('custom', '2026-12-01', '2027-03-01'));
+        $this->assertSame(['2025-12-07', '2026-12-07'], $range('custom', '2020-01-01', '2026-12-07'));
+        $this->assertSame(['2026-11-08', '2026-12-07'], $range('custom', 'not a date', null));
+        foreach (AppTraffic::PERIODS as $period) {
+            $this->assertTrue(Lang::hasForLocale('admin_widgets.traffic.periods.'.$period, 'ar'), $period);
+        }
+    }
+
+    public function test_a_custom_period_is_compared_with_the_days_before_it(): void
+    {
+        $this->event('a', 'screen_viewed', '2026-12-02 09:00:00', '/');
+        $this->event('a', 'screen_viewed', '2026-12-04 09:00:00', '/horses/1'); // after the period
+        $this->event('b', 'screen_viewed', '2026-11-30 09:00:00', '/', 'android'); // the 2 days before
+
+        $r = AppTraffic::report('custom', '2026-12-02', '2026-12-03');
+
+        $this->assertSame(['2026-12-02', '2026-12-03'], $r['days']);
+        $this->assertSame(['2026-11-30', '2026-12-01'], [$r['previous_first'], $r['previous_last']]);
+        $this->assertSame([1, 0], $r['active']);
+        $this->assertSame([1, 0], $r['screens']);
+        $this->assertSame([1, 1, 1], [$r['phones'], $r['phones_before'], $r['views']]);
+        $this->assertSame(['admin_widgets.traffic.home' => 1], $r['sections']);
+    }
+
+    public function test_a_period_can_be_compared_with_the_same_days_last_year(): void
+    {
+        $this->event('a', 'screen_viewed', '2026-12-02 09:00:00', '/');
+        $this->event('b', 'screen_viewed', '2025-12-03 09:00:00', '/', 'android'); // a year earlier
+        $this->event('c', 'screen_viewed', '2026-11-30 09:00:00', '/');            // the days just before: not counted
+
+        $r = AppTraffic::report('custom', '2026-12-02', '2026-12-03', 'last_year');
+
+        $this->assertSame(['last_year', '2025-12-02', '2025-12-03'], [$r['compare'], $r['previous_first'], $r['previous_last']]);
+        $this->assertSame([1, 1, 1], [$r['phones'], $r['phones_before'], $r['views_before']]);
+        $this->assertSame('previous', AppTraffic::report('last_7', compare: 'nonsense')['compare']);
+        $this->assertSame('2023-02-28', AppTraffic::report('custom', '2024-02-29', '2024-02-29', 'last_year')['previous_first']); // a leap day
+    }
+
+    public function test_the_period_exports_as_csv_and_pdf(): void
+    {
+        $this->actingAs($this->makeAdminUser());
+        Gate::before(fn () => true);
+        $this->event('a', 'screen_viewed', '2026-12-07 09:00:00', '/horses/13');
+
+        $page = Livewire::test(AppTrafficPage::class)->set('filters.period', 'last_7')->set('filters.compare', 'last_year');
+        $page->assertSee(__('admin_widgets.traffic.range', ['period' => '1 Dec 2026 – 7 Dec 2026', 'previous' => '1 Dec 2025 – 7 Dec 2025']));
+        $page->callAction('exportDaysCsv')->assertFileDownloaded('app-traffic-days-2026-12-01_2026-12-07.csv');
+        $page->callAction('exportSectionsCsv')->assertFileDownloaded('app-traffic-sections-2026-12-01_2026-12-07.csv');
+        $page->callAction('exportDaysPdf')->assertFileDownloaded('app-traffic-days-2026-12-01_2026-12-07.pdf');
+    }
+
     public function test_routes_map_to_labelled_sections(): void
     {
         $section = fn (?string $screen) => AppTraffic::section($screen);

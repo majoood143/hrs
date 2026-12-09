@@ -11,11 +11,23 @@ use Illuminate\Database\Query\Builder;
 /**
  * The figures behind admin → Mobile app → App traffic, from the app's events, as one plain array
  * cached for CachedWidgetCounts::TTL_MINUTES. A phone is an install id on iOS or Android (the web
- * preview sends no platform), active on a day when it showed a screen. Days are Oman's.
+ * preview sends no platform), active on a day when it showed a screen. Days are Oman's. Periods are
+ * Google Analytics' date-range presets (today included, since these figures are near live), each
+ * compared with the same number of days just before it, or with the same days a year earlier.
  */
 class AppTraffic
 {
     public const DAYS = 30;
+
+    public const PERIODS = ['today', 'yesterday', 'last_7', 'last_28', 'last_30', 'last_90', 'this_month', 'last_month', 'this_year', 'custom'];
+
+    public const DEFAULT_PERIOD = 'last_30';
+
+    /** What a period is compared with: the days just before it, or the same days a year earlier. */
+    public const COMPARE = ['previous', 'last_year'];
+
+    /** The longest custom range, in days. */
+    public const MAX_DAYS = 366;
 
     /** The first part of an app route (`directory/` left out; the kind for places) => the label of its section. */
     public const SECTIONS = [
@@ -55,23 +67,72 @@ class AppTraffic
     private const OTHER = 'admin_mobile_app.groups.other';
 
     /**
-     * The last DAYS days (today included) against the DAYS before. `sections` = label key => screens viewed, most first.
+     * The first and last day (Oman's, at midnight) of a period. A custom range is put in order, ends
+     * today at the latest and keeps its last MAX_DAYS days; a missing or unreadable one is the last 30 days.
      *
-     * @return array{days: list<string>, active: list<int>, installs: list<int>, phones: int, phones_before: int, installs_total: int, installs_before: int, views: int, views_before: int, platforms: array<string, int>, sections: array<string, int>}
+     * @return array{0: CarbonImmutable, 1: CarbonImmutable}
      */
-    public static function report(): array
+    public static function range(string $period, ?string $from = null, ?string $to = null): array
     {
-        return CachedWidgetCounts::remember('app-traffic', function () {
+        $today = CarbonImmutable::now(BookingSlot::timezone())->startOfDay();
+        $last30 = [$today->subDays(self::DAYS - 1), $today];
+
+        return match ($period) {
+            'today' => [$today, $today],
+            'yesterday' => [$today->subDay(), $today->subDay()],
+            'last_7' => [$today->subDays(6), $today],
+            'last_28' => [$today->subDays(27), $today],
+            'last_90' => [$today->subDays(89), $today],
+            'this_month' => [$today->startOfMonth(), $today],
+            'last_month' => [$today->subMonthNoOverflow()->startOfMonth(), $today->startOfMonth()->subDay()],
+            'this_year' => [$today->startOfYear(), $today],
+            'custom' => self::custom($today, $from, $to) ?? $last30,
+            default => $last30,
+        };
+    }
+
+    /** @return array{0: CarbonImmutable, 1: CarbonImmutable}|null */
+    private static function custom(CarbonImmutable $today, ?string $from, ?string $to): ?array
+    {
+        $day = fn (?string $date) => blank($date) ? null : rescue(fn () => CarbonImmutable::parse($date, $today->timezone)->startOfDay(), report: false);
+        [$first, $last] = [$day($from), $day($to)];
+
+        if (! $first || ! $last) {
+            return null;
+        }
+
+        [$first, $last] = $first->gt($last) ? [$last, $first] : [$first, $last];
+        $last = $last->min($today);
+        $first = $first->min($last)->max($last->subDays(self::MAX_DAYS - 1));
+
+        return [$first, $last];
+    }
+
+    /**
+     * A period (PERIODS; `custom` with `from`/`to` as Y-m-d) against the same number of days just before
+     * it, or the same days a year earlier (`compare` = last_year; 29 February falls on the 28th). `days` and the series run day by day; `sections` = label key => screens viewed, most first.
+     *
+     * @return array{compare: string, first: string, last: string, previous_first: string, previous_last: string, days: list<string>, active: list<int>, installs: list<int>, screens: list<int>, phones: int, phones_before: int, installs_total: int, installs_before: int, views: int, views_before: int, platforms: array<string, int>, sections: array<string, int>}
+     */
+    public static function report(string $period = self::DEFAULT_PERIOD, ?string $from = null, ?string $to = null, string $compare = 'previous'): array
+    {
+        [$first, $last] = self::range($period, $from, $to);
+        $compare = in_array($compare, self::COMPARE, true) ? $compare : 'previous';
+
+        return CachedWidgetCounts::remember('app-traffic.'.$first->toDateString().'.'.$last->toDateString().'.'.$compare, function () use ($first, $last, $compare) {
             $zone = BookingSlot::timezone();
-            $first = CarbonImmutable::now($zone)->startOfDay()->subDays(self::DAYS - 1);
+            $count = (int) $first->diffInDays($last) + 1;
             $from = $first->utc();
-            $before = $first->subDays(self::DAYS)->utc();
-            $days = collect(range(0, self::DAYS - 1))->map(fn (int $i) => $first->addDays($i)->toDateString());
-            $previous = fn (string $name) => self::events($name)->where('occurred_at', '>=', $before)->where('occurred_at', '<', $from);
+            $until = $last->addDay()->utc();
+            [$previousFirst, $previousLast] = $compare === 'last_year'
+                ? [$first->subYearNoOverflow(), $last->subYearNoOverflow()]
+                : [$first->subDays($count), $first->subDay()];
+            $days = collect(range(0, $count - 1))->map(fn (int $i) => $first->addDays($i)->toDateString());
+            $previous = fn (string $name) => self::events($name)->where('occurred_at', '>=', $previousFirst->utc())->where('occurred_at', '<', $previousLast->addDay()->utc());
 
             // One row per phone and UTC hour (the same SQL on MySQL and SQLite), put on Oman's days here.
             // shortcut: these rows are counted in PHP; keep a daily summary table if they reach hundreds of thousands
-            $perDay = fn (string $name) => self::events($name)->where('occurred_at', '>=', $from)
+            $perDay = fn (string $name) => self::events($name)->where('occurred_at', '>=', $from)->where('occurred_at', '<', $until)
                 ->selectRaw('install_id, platform, substr(occurred_at, 1, 13) as hour, count(*) as total')
                 ->groupByRaw('install_id, platform, substr(occurred_at, 1, 13)')
                 ->get()
@@ -81,9 +142,10 @@ class AppTraffic
 
             $views = $perDay('screen_viewed');
             $installs = $perDay('first_open');
+            $viewsByDay = $views->groupBy('day');
 
             $sections = [];
-            $screens = self::events('screen_viewed')->where('occurred_at', '>=', $from)
+            $screens = self::events('screen_viewed')->where('occurred_at', '>=', $from)->where('occurred_at', '<', $until)
                 ->selectRaw('screen, count(*) as total')->groupBy('screen')->get();
 
             foreach ($screens as $row) {
@@ -94,9 +156,15 @@ class AppTraffic
             arsort($sections);
 
             return [
+                'first' => $first->toDateString(),
+                'last' => $last->toDateString(),
+                'compare' => $compare,
+                'previous_first' => $previousFirst->toDateString(),
+                'previous_last' => $previousLast->toDateString(),
                 'days' => $days->all(),
-                'active' => $series($views->groupBy('day')),
+                'active' => $series($viewsByDay),
                 'installs' => $series($installs->groupBy('day')),
+                'screens' => $days->map(fn (string $day) => (int) $viewsByDay->get($day, collect())->sum('total'))->all(),
                 'phones' => $phones($views),
                 'phones_before' => $previous('screen_viewed')->distinct()->count('install_id'),
                 'installs_total' => $phones($installs),

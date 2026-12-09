@@ -3,7 +3,6 @@
 namespace App\Filament\Insights\AppTraffic;
 
 use App\Filament\Pages\MobileApp\AppTraffic as AppTrafficPage;
-use App\Support\MobileApp\AppTraffic;
 use Carbon\CarbonImmutable;
 use LaBoiteACode\FilamentDashboardWidgets\Data\ChartSeries;
 use LaBoiteACode\FilamentDashboardWidgets\Widgets\ComparisonChartWidget;
@@ -11,6 +10,8 @@ use LaBoiteACode\FilamentDashboardWidgets\Widgets\ComparisonChartWidget;
 /** Active phones and new installs per day. */
 class TrafficChart extends ComparisonChartWidget
 {
+    use ReadsTrafficReport;
+
     protected static bool $isDiscovered = false;
 
     protected int|string|array $columnSpan = ['default' => 1, 'xl' => 2];
@@ -22,17 +23,17 @@ class TrafficChart extends ComparisonChartWidget
 
     public function getHeading(): string
     {
-        return __('admin_widgets.traffic.chart_heading', ['days' => AppTraffic::DAYS]);
+        return __('admin_widgets.traffic.chart_heading');
     }
 
     protected function getLabels(): array
     {
-        return array_map(fn (string $day) => CarbonImmutable::parse($day)->translatedFormat('j M'), AppTraffic::report()['days']);
+        return array_map(fn (string $day) => CarbonImmutable::parse($day)->translatedFormat('j M'), $this->report()['days']);
     }
 
     protected function getSeries(): array
     {
-        $r = AppTraffic::report();
+        $r = $this->report();
 
         return [
             ChartSeries::make(__('admin_widgets.traffic.active'))->values($r['active'])->color('info')->filled(),

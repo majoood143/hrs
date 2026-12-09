@@ -3,13 +3,14 @@
 namespace App\Filament\Insights\AppTraffic;
 
 use App\Filament\Pages\MobileApp\AppTraffic as AppTrafficPage;
-use App\Support\MobileApp\AppTraffic;
 use LaBoiteACode\FilamentDashboardWidgets\Data\BreakdownItem;
 use LaBoiteACode\FilamentDashboardWidgets\Widgets\BreakdownWidget;
 
 /** Screens viewed per section of the app, most viewed first. */
 class TrafficSections extends BreakdownWidget
 {
+    use ReadsTrafficReport;
+
     protected static bool $isDiscovered = false;
 
     protected int|string|array $columnSpan = 'full';
@@ -31,7 +32,7 @@ class TrafficSections extends BreakdownWidget
 
     protected function getItems(): array
     {
-        $sections = AppTraffic::report()['sections'];
+        $sections = $this->report()['sections'];
 
         return array_map(fn (string $label, int $views) => BreakdownItem::make(__($label), $views)->color('primary')->icon('heroicon-o-eye'), array_keys($sections), $sections);
     }

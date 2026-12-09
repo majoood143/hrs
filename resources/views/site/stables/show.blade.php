@@ -30,6 +30,7 @@
             <div class="lg:col-span-2">
                 <h1 class="font-display text-3xl font-semibold text-warm-900 sm:text-4xl">{{ $stable->name }}</h1>
                 <p class="mt-2 text-sm text-warm-900/60">📍 {{ $stable->city?->name }}, {{ $stable->country?->name }}</p>
+                <x-listing-meta class="mt-2" :views="$stable->views_count" />
                 @php $rating = $stable->rating(); @endphp
                 @if($rating['count'] > 0)
                     <a href="#reviews" class="mt-2 inline-block"><x-stars :rating="$rating['average']" :count="$rating['count']" /></a>
