@@ -425,7 +425,8 @@ class RacePredictions
                 $id = (int) ($runner['horse']['id'] ?? 0);
                 $name = trim((string) ($runner['horse']['name'] ?? ''));
 
-                if ($id > 0 && $name !== '') {
+                // the source keeps a withdrawn horse on the card, marked as a non-runner
+                if ($id > 0 && $name !== '' && ! ($runner['non_runner'] ?? false)) {
                     $horses[] = [
                         'id' => $id,
                         'name' => $name,

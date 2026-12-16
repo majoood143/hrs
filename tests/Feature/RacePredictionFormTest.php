@@ -27,7 +27,7 @@ use Tests\TestCase;
  * valued by the source's horse id, then kept up to date until the form closes.
  *
  * The faked source's 17 Oct 2026 has eight races: the first (10005) has nothing declared yet,
- * the other seven share one 19-runner race card.
+ * the other seven share one race card of 19 horses, one of them withdrawn.
  */
 class RacePredictionFormTest extends TestCase
 {
@@ -76,7 +76,7 @@ class RacePredictionFormTest extends TestCase
         $this->assertSame('Race 2 - 3YO&+ R48-NOR - 1600M', $race2['label']['en']);
         $this->assertSame('الشوط 2 - 3YO&+ R48-NOR - 1600M', $race2['label']['ar']);
         $this->assertSame(['2026-10-17', 10030, 'card'], [$race2['race_date'], $race2['race_id'], $race2['runners_from']]);
-        $this->assertCount(19, $race2['choices']);
+        $this->assertCount(18, $race2['choices']);
         $this->assertSame(['value' => '3125', 'label' => ['en' => 'S.s.r. Alfaseeh (OM)', 'ar' => 'S.s.r. Alfaseeh (OM)']], $race2['choices'][0]);
         // what the runner cards show besides the name, by horse id
         $this->assertSame('1', $race2['runners']['3125']['no']);
@@ -106,7 +106,7 @@ class RacePredictionFormTest extends TestCase
 
         $form = Form::query()->where('slug', 'race-predictions-17-october-2026')->firstOrFail();
         $this->assertSame('2026-10-17 09:30:00', $form->closes_at->format('Y-m-d H:i:s'));
-        $this->assertCount(19, $form->fieldList()->firstWhere('key', 'race_3')->choices());
+        $this->assertCount(18, $form->fieldList()->firstWhere('key', 'race_3')->choices());
 
         // race 1 has no runners yet: closed to visitors until it has
         $this->assertSame(__('race_predictions.waiting_for_runners'), $form->closedReason());
@@ -161,6 +161,38 @@ class RacePredictionFormTest extends TestCase
         app()->setLocale('en');
     }
 
+    public function test_a_runner_opens_its_history_and_trainer(): void
+    {
+        $this->makePredictionForm();
+        $html = Blade::render('<x-form-builder::form :form="$slug" />', ['slug' => 'predictions']);
+        $this->assertStringContainsString('data-rw-history="'.route('racing.history', [10030, 3125, 'lang' => 'en']).'"', $html);
+
+        $this->get(route('racing.history', [10030, 3125]))
+            ->assertOk()
+            ->assertSee('27 (7-5-4)')
+            // newest run first
+            ->assertSeeInOrder(['16 Nov 24', '31 Oct 24'])
+            ->assertSee('Beaten by')
+            ->assertSee('12.1 lengths')
+            ->assertSee('Hassan bin Mohamed Al Falahi')
+            ->assertSee(route('racing.profile', ['horse', 3125]))
+            ->assertSee(route('racing.profile', ['trainer', 53]));
+
+        // a horse the form guide does not have yet, and a race the source does not know
+        $this->get(route('racing.history', [10030, 1]))->assertOk()->assertSee('No recent runs are listed');
+        $this->get(route('racing.history', [99999999, 3125]))->assertNotFound();
+
+        $this->replaceRacingFake(fn () => Http::response('down', 500));
+        $this->get(route('racing.history', [10030, 3125]))->assertStatus(503);
+    }
+
+    public function test_a_choice_typed_by_hand_has_no_history(): void
+    {
+        $this->makePredictionForm(choices: [['value' => '999', 'label' => ['en' => 'Typed', 'ar' => 'Typed']]]);
+
+        $this->assertStringNotContainsString('data-rw-history="', Blade::render('<x-form-builder::form :form="$slug" />', ['slug' => 'predictions']));
+    }
+
     public function test_one_entry_per_mobile_number_however_it_is_typed(): void
     {
         $form = $this->makePredictionForm();
@@ -206,7 +238,7 @@ class RacePredictionFormTest extends TestCase
         $this->artisan('forms:reload-race-runners')->assertSuccessful();
 
         $choices = Form::firstOrFail()->fieldList()->firstWhere('key', 'race_2')->choices();
-        $this->assertCount(18, $choices);
+        $this->assertCount(17, $choices);
         $this->assertArrayNotHasKey('3125', $choices);
     }
 
@@ -226,7 +258,7 @@ class RacePredictionFormTest extends TestCase
         $this->assertSame(1, app(RacePredictions::class)->reload($form->fresh()));
 
         $fields = Form::firstOrFail()->fieldList()->keyBy('key');
-        $this->assertCount(19, $fields['race_2']->choices());
+        $this->assertCount(18, $fields['race_2']->choices());
         $this->assertSame('S.s.r. Alfaseeh (OM)', $fields['race_2']->choices()['3125']);
         $this->assertArrayNotHasKey('999', $fields['race_2']->choices());
         $this->assertSame('Scratched (OM)', $fields['race_2']->type->format('999', $fields['race_2']));
@@ -245,7 +277,7 @@ class RacePredictionFormTest extends TestCase
 
         $this->artisan('forms:reload-race-runners')->assertSuccessful();
 
-        $this->assertCount(19, $open->fresh()->fieldList()->firstWhere('key', 'race_2')->choices());
+        $this->assertCount(18, $open->fresh()->fieldList()->firstWhere('key', 'race_2')->choices());
         $this->assertCount(0, $closed->fresh()->fieldList()->firstWhere('key', 'race_2')->choices());
     }
 
@@ -269,7 +301,7 @@ class RacePredictionFormTest extends TestCase
             ->assertNotified(trans_choice('admin_race_predictions.reload.done', 1, ['count' => 1]));
 
         // the editor shows the reloaded runners straight away
-        $this->assertCount(19, $page->get('data.fields.'.array_keys($page->get('data.fields'))[2].'.data.choices'));
+        $this->assertCount(18, $page->get('data.fields.'.array_keys($page->get('data.fields'))[2].'.data.choices'));
 
         $this->assertSame('999', $form->fresh()->fields[2]['data']['withdrawn'][0]['value']);
 
@@ -278,7 +310,7 @@ class RacePredictionFormTest extends TestCase
         $data = $form->fresh()->fields[2]['data'];
         // the closing time survives the reload (the editor shows it in Oman's time and refills the form)
         $this->assertSame($closesAt, $form->fresh()->closes_at?->format('Y-m-d H:i:s'));
-        $this->assertCount(19, $data['runners']);
+        $this->assertCount(18, $data['runners']);
         $this->assertSame('1', $data['runners']['3125']['no']);
         $this->assertSame('999', $data['withdrawn'][0]['value']);
     }
@@ -303,7 +335,7 @@ class RacePredictionFormTest extends TestCase
             ->assertSet("{$path}.label.ar", 'الشوط 3 - R70-NOR - 1600M')
             ->assertSet("{$path}.key", 'race_3')
             ->assertSet("{$path}.runners_from", 'card')
-            ->assertCount("{$path}.choices", 19)
+            ->assertCount("{$path}.choices", 18)
             ->call('save')
             ->assertHasNoFormErrors();
 

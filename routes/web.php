@@ -160,6 +160,11 @@ Route::get('/racing/{page}/{race}/pdf', [RacingPdfController::class, 'race'])
     ->middleware('throttle:30,1')
     ->name('racing.meeting.pdf');
 Route::get('/racing/race/{race}', [RacingRaceController::class, 'race'])->where('race', '[0-9]{1,10}')->middleware('throttle:120,1')->name('racing.race');
+// its own throttle bucket: the runners' silks on the same page count towards the shared one
+Route::get('/racing/history/{race}/{horse}', [RacingRaceController::class, 'history'])
+    ->where(['race' => '[0-9]{1,10}', 'horse' => '[0-9]{1,10}'])
+    ->middleware('throttle:120,1,racing-history')
+    ->name('racing.history');
 Route::get('/racing/{page}/{race?}', [RacingRaceController::class, 'show'])
     ->whereIn('page', ['results', 'entries', 'card', 'form-guide'])
     ->where('race', '[0-9]{1,10}')

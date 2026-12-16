@@ -329,6 +329,28 @@ class RacingClient
     }
 
     /**
+     * One person's all-season numbers from people(); null when they are not listed or the source is down.
+     *
+     * @param  'owner'|'jockey'|'trainer'  $entity
+     * @return ?array{rank: int, runs: int, wins: int, win_rate: int}
+     */
+    public function personStats(string $entity, int $id, string $locale): ?array
+    {
+        try {
+            $row = collect($this->people($entity, $locale))->firstWhere('id', $id);
+        } catch (RacingUnavailableException) {
+            return null;
+        }
+
+        return $row === null ? null : [
+            'rank' => $row['rank'],
+            'runs' => $row['runs'],
+            'wins' => $row['wins'],
+            'win_rate' => $row['runs'] > 0 ? (int) round($row['wins'] * 100 / $row['runs']) : 0,
+        ];
+    }
+
+    /**
      * Re-fetch a people list and swap it into the cache, for `racing:warm`.
      *
      * @param  'owner'|'jockey'|'trainer'  $entity

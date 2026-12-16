@@ -124,7 +124,7 @@ class DirectoryTest extends TestCase
     public function test_a_trainer_page_still_loads_without_stats_while_the_racing_source_is_down(): void
     {
         $id = $this->trainer(['en_name' => 'Said', 'racing_trainer_id' => 88, 'racing_verified' => true]);
-        $this->mock(RacingClient::class)->shouldReceive('people')->andThrow(new RacingUnavailableException('down'));
+        $this->partialMock(RacingClient::class)->shouldReceive('people')->andThrow(new RacingUnavailableException('down'));
 
         $this->getJson("/api/v1/trainers/{$id}")
             ->assertOk()

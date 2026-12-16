@@ -130,6 +130,13 @@ An external ColdFusion racing site (`https://iframe.rhrc.om`, `RACING_BASE_URL`;
 - Print/PDF/share toolbar (`x-racing.tools`) appears on profile and race pages only.
 - **Replays play on our page, never by sending visitors to YouTube**: a YouTube link with `data-youtube-id` + `data-close-label` (race header `_race-header`, race widget) opens the `<dialog>` of `youtubeModal()` in `resources/js/site.js` (`youtube-nocookie` embed; closing removes the player, which stops the sound). The `href` stays the YouTube URL only as the no-JS fallback; a link that is not YouTube stays a plain link. Any new replay link gets the same attributes. The app plays them in-app (`components/youtube-player.tsx`).
 
+### Race prediction forms (form field `race_winner`)
+
+- `Services\Forms\RacePredictions` copies a race day's runners into a form-builder form (one `RaceWinnerField` per race; reloaded hourly until it closes). Horses marked non-runner on the card are left out; one already picked moves to `withdrawn`.
+- **Steps**: `forms/fields/_race_winner_script.blade.php` turns a form with two or more races into one race per step, then a last step with the picks and every other field (name, mobile). It only shows and hides the fields of the one `<form>`: sending, validation and messages stay the form builder's, and without JavaScript the long form works. A refused answer opens its step. Picks (never the name or number) are kept in `localStorage` until the form is sent.
+- **History**: each runner's accordion loads `GET /racing/history/{race}/{horse}` (`RacingRaceController::history`, HTML fragment `_runner_history`) when opened: record and recent runs from the form guide, the trainer's all-season numbers (`RacingClient::personStats()`, also behind the jockey/trainer profiles). Not stored in the form; when the source is down only the history shows an error.
+- The app shows these forms as website pages in its WebView, so changes ship with the website.
+
 ### Racing silks designer (CMS block `silks_designer`)
 
 A free tool: visitors design jockey silks (body, sleeves, cap: a pattern + main colour + pattern colour each) and download them as PNG or SVG. Nothing is stored; a later paid service or a three.js/Babylon.js renderer can reuse the same design data.

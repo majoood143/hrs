@@ -15,9 +15,7 @@ use Illuminate\View\View;
  */
 class RacingRaceController extends Controller
 {
-    public function __construct(private readonly RacingClient $racing)
-    {
-    }
+    public function __construct(private readonly RacingClient $racing) {}
 
     /**
      * @param  string  $page  results|entries|card|form-guide (route-constrained)
@@ -69,6 +67,33 @@ class RacingRaceController extends Controller
         return redirect()->route('racing.meeting', ['page' => $page, 'race' => $race]);
     }
 
+    /**
+     * /racing/history/{race}/{horse}: one runner's recent runs and trainer, as the HTML fragment a race
+     * prediction form loads when a visitor opens the runner's history.
+     */
+    public function history(int $race, int $horse): View
+    {
+        $locale = app()->getLocale();
+
+        try {
+            abort_unless($this->racing->raceInfo($race)['exists'], 404);
+
+            $runner = collect($this->racing->raceDetail('form-guide', $race, $locale)['runners'] ?? [])->firstWhere('horse.id', $horse);
+        } catch (RacingUnavailableException $e) {
+            report($e);
+            abort(503);
+        }
+
+        $trainer = $runner['trainer'] ?? null;
+
+        return view('forms.fields._runner_history', [
+            'horse' => $horse,
+            'runner' => $runner,
+            'trainer' => $trainer,
+            'stats' => $trainer ? $this->racing->personStats('trainer', $trainer['id'], $locale) : null,
+        ]);
+    }
+
     private function render(string $page, ?int $race, ?array $meeting = null, ?array $selected = null, ?array $detail = null, bool $unavailable = false): View
     {
         return view('site.racing.meeting', [
@@ -79,7 +104,7 @@ class RacingRaceController extends Controller
             'detail' => $detail,
             'unavailable' => $unavailable,
         ] + RacingSeo::for(
-            __('racing.pages.' . $page . '.title') . ($selected['title'] ?? false ? ' — ' . $selected['title'] : ''),
+            __('racing.pages.'.$page.'.title').($selected['title'] ?? false ? ' — '.$selected['title'] : ''),
             implode(' · ', array_filter([$meeting['heading'] ?? null, ...($selected['info'] ?? [])])),
         ));
     }
