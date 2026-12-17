@@ -6,6 +6,7 @@ use App\Filament\Insights\AppTraffic\TrafficChart;
 use App\Filament\Insights\AppTraffic\TrafficPlatforms;
 use App\Filament\Insights\AppTraffic\TrafficSections;
 use App\Filament\Insights\AppTraffic\TrafficStats;
+use App\Filament\Insights\AppTraffic\TrafficVersions;
 use App\Filament\Pages\MobileApp\AppTraffic as AppTrafficPage;
 use App\Models\AppEvent;
 use App\Support\MobileApp\AppTraffic;
@@ -31,9 +32,9 @@ class AppTrafficTest extends TestCase
         $this->travelTo('2026-12-07 10:00:00');
     }
 
-    private function event(string $install, string $name, string $at, ?string $screen = null, ?string $platform = 'ios'): void
+    private function event(string $install, string $name, string $at, ?string $screen = null, ?string $platform = 'ios', ?string $version = null): void
     {
-        AppEvent::query()->create(['install_id' => $install, 'name' => $name, 'screen' => $screen, 'platform' => $platform, 'occurred_at' => $at]);
+        AppEvent::query()->create(['install_id' => $install, 'name' => $name, 'screen' => $screen, 'platform' => $platform, 'app_version' => $version, 'occurred_at' => $at]);
     }
 
     public function test_the_report_counts_phones_by_oman_day(): void
@@ -56,6 +57,26 @@ class AppTrafficTest extends TestCase
         $this->assertSame(2, $r['sections']['admin_mobile_app.features.horses_for_sale']);
         $this->assertSame('admin_mobile_app.features.horses_for_sale', array_key_first($r['sections']));
         $this->assertSame(1, $r['sections']['admin_mobile_app.features.stables']);
+    }
+
+    public function test_each_phone_counts_once_under_its_newest_version(): void
+    {
+        $this->event('a', 'first_open', '2026-12-05 09:00:00', version: '1.9.0');
+        $this->event('a', 'screen_viewed', '2026-12-05 09:00:00', '/', version: '1.9.0');
+        $this->event('a', 'screen_viewed', '2026-12-06 09:00:00', '/', version: '1.10.0');            // updated: 1.10 is newer than 1.9
+        $this->event('b', 'screen_viewed', '2026-12-06 09:00:00', '/', 'android', '1.10.0');
+        $this->event('c', 'screen_viewed', '2026-12-06 09:00:00', '/', 'android');                    // no version sent
+        $this->event('d', 'screen_viewed', '2026-10-01 09:00:00', '/', 'android', '1.0.0');           // before the period
+        $this->event('preview', 'screen_viewed', '2026-12-06 09:00:00', '/', null, '1.10.0');         // not a phone
+
+        $r = AppTraffic::report();
+
+        $this->assertSame([
+            ['version' => '1.10.0', 'phones' => 2, 'ios' => 1, 'android' => 1, 'installs' => 0],
+            ['version' => '1.9.0', 'phones' => 0, 'ios' => 0, 'android' => 0, 'installs' => 1],
+            ['version' => null, 'phones' => 1, 'ios' => 0, 'android' => 1, 'installs' => 0],
+        ], $r['versions']);
+        $this->assertSame($r['phones'], array_sum(array_column($r['versions'], 'phones')));
     }
 
     public function test_periods_follow_google_analytics_presets(): void
@@ -118,6 +139,8 @@ class AppTrafficTest extends TestCase
         $page->assertSee(__('admin_widgets.traffic.range', ['period' => '1 Dec 2026 – 7 Dec 2026', 'previous' => '1 Dec 2025 – 7 Dec 2025']));
         $page->callAction('exportDaysCsv')->assertFileDownloaded('app-traffic-days-2026-12-01_2026-12-07.csv');
         $page->callAction('exportSectionsCsv')->assertFileDownloaded('app-traffic-sections-2026-12-01_2026-12-07.csv');
+        $page->callAction('exportVersionsCsv')->assertFileDownloaded('app-traffic-versions-2026-12-01_2026-12-07.csv');
+        $page->callAction('exportVersionsPdf')->assertFileDownloaded('app-traffic-versions-2026-12-01_2026-12-07.pdf');
         $page->callAction('exportDaysPdf')->assertFileDownloaded('app-traffic-days-2026-12-01_2026-12-07.pdf');
     }
 
@@ -143,7 +166,7 @@ class AppTrafficTest extends TestCase
         $this->assertFalse(AppTrafficPage::canAccess());
 
         Gate::before(fn () => true);
-        $this->event('a', 'screen_viewed', '2026-12-07 09:00:00', '/horses/13');
+        $this->event('a', 'screen_viewed', '2026-12-07 09:00:00', '/horses/13', version: '1.3.0');
 
         foreach (['en', 'ar'] as $locale) {
             app()->setLocale($locale);
@@ -152,6 +175,8 @@ class AppTrafficTest extends TestCase
             Livewire::test(TrafficChart::class)->assertSuccessful();
             Livewire::test(TrafficPlatforms::class)->assertSee(__('admin_widgets.traffic.ios'));
             Livewire::test(TrafficSections::class)->assertSee(__('admin_mobile_app.features.horses_for_sale'));
+            Livewire::test(TrafficVersions::class)->assertSee(__('admin_widgets.traffic.versions_heading'))->assertSee('1.3.0')->assertSee('100%');
+            Livewire::test(TrafficVersions::class, ['pageFilters' => ['period' => 'yesterday']])->assertDontSee('1.3.0')->assertSee(__('admin_widgets.traffic.versions_empty'));
         }
     }
 }

@@ -76,6 +76,7 @@ class AdminPanelProvider extends PanelProvider
                 Insights\AppTraffic\TrafficChart::class,
                 Insights\AppTraffic\TrafficPlatforms::class,
                 Insights\AppTraffic\TrafficSections::class,
+                Insights\AppTraffic\TrafficVersions::class,
                 ListingViews\ListingViewsStats::class,
                 ListingViews\RecordViewsStats::class,
                 ListingViews\AppViewsChart::class,

@@ -142,6 +142,13 @@ return [
         'compared_with' => 'Compared with (figures in brackets)',
         'day' => 'Day',
         'section' => 'Section',
+        'table_versions' => 'By app version',
+        'versions_heading' => 'By app version',
+        'versions_description' => 'Each phone counts once, under the newest version it used in the period. New installs are phones that first opened the app on that version; store downloads never opened are not counted.',
+        'version' => 'Version',
+        'version_unknown' => 'Not known',
+        'share' => 'Share',
+        'versions_empty' => 'No phones in this period',
     ],
     'ads' => [
         'impressions' => 'Impressions',

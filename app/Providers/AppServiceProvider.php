@@ -21,6 +21,7 @@ use App\Policies\WhatsappInstancePolicy;
 use App\Policies\WhatsappMessagePolicy;
 use App\Policies\WhatsappWebhookPolicy;
 use App\Services\Forms\RacePredictions;
+use App\Services\WhatsApp\ReasonedEvolutionClient;
 use App\Support\Api\PostingToken;
 use App\Support\FormOrderSettings;
 use App\Support\ImageCompressor;
@@ -65,6 +66,7 @@ use Spatie\Tags\Tag;
 use WallaceMartinss\FilamentEvolution\Models\WhatsappInstance;
 use WallaceMartinss\FilamentEvolution\Models\WhatsappMessage;
 use WallaceMartinss\FilamentEvolution\Models\WhatsappWebhook;
+use WallaceMartinss\FilamentEvolution\Services\EvolutionClient;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -80,6 +82,9 @@ class AppServiceProvider extends ServiceProvider
         // after signing in or registering, stay in that panel (a remembered /admin page sent new stable owners there)
         $this->app->bind(LoginResponse::class, PanelHomeResponse::class);
         $this->app->bind(RegistrationResponse::class, PanelHomeResponse::class);
+
+        // the plugin's client drops why a message was refused
+        $this->app->singleton(EvolutionClient::class, fn () => new ReasonedEvolutionClient);
     }
 
     /**

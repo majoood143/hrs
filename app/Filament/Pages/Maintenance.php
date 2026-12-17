@@ -2,7 +2,11 @@
 
 namespace App\Filament\Pages;
 
+use App\Enums\WhatsAppState;
+use App\Filament\Support\WhatsAppTestAction;
 use App\Http\Middleware\PreventRequestsDuringMaintenance;
+use App\Models\NotificationLog;
+use App\Services\WhatsApp\WhatsAppHealth;
 use App\Support\LogReader;
 use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Filament\Actions\Action;
@@ -21,6 +25,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
+use WallaceMartinss\FilamentEvolution\Filament\Resources\WhatsappInstanceResource;
 
 class Maintenance extends Page implements HasForms
 {
@@ -460,6 +465,69 @@ class Maintenance extends Page implements HasForms
             ->title(__('maintenance.notifications.log_file_cleared', ['file' => basename($path)]))
             ->success()
             ->send();
+    }
+
+    /**
+     * The WhatsApp card: the saved result of the last check (never asks Evolution while the page loads)
+     * and what the log says about the last day. `state` is null without a recent check.
+     *
+     * @return array<string, mixed>
+     */
+    public function whatsAppCard(): array
+    {
+        $health = app(WhatsAppHealth::class);
+        $last = $health->last();
+        $log = fn () => NotificationLog::query()->where('channel', 'whatsapp');
+        $day = $log()->where('created_at', '>=', now()->subDay())
+            ->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+        $error = $log()->where('status', 'failed')->latest('id')->first(['error', 'created_at']);
+        $instance = $health->instance();
+
+        return [
+            'state' => $health->freshState(),
+            'configured' => $health->isConfigured(),
+            'instance' => $instance?->name,
+            'version' => $last['version'] ?? null,
+            'checked_at' => isset($last['checked_at']) ? Carbon::parse($last['checked_at']) : null,
+            'sent' => (int) ($day['sent'] ?? 0),
+            'failed' => (int) ($day['failed'] ?? 0),
+            'last_sent_at' => $log()->where('status', 'sent')->latest('id')->first(['created_at'])?->created_at,
+            'last_error' => $error ? Str::limit((string) $error->error, 200) : null,
+            'last_error_at' => $error?->created_at,
+            'instance_url' => match (true) {
+                ! WhatsappInstanceResource::canViewAny() => null,
+                $instance !== null => WhatsappInstanceResource::getUrl('view', ['record' => $instance]),
+                default => WhatsappInstanceResource::getUrl('index'),
+            },
+        ];
+    }
+
+    public function checkWhatsApp(): void
+    {
+        $state = WhatsAppState::from(app(WhatsAppHealth::class)->check()['state']);
+
+        Notification::make()
+            ->title(__('maintenance.whatsapp.checked_now', ['state' => $state->label()]))
+            ->body($state->advice())
+            ->status($state->isFault() ? 'danger' : 'success')
+            ->send();
+    }
+
+    public function restartWhatsApp(): void
+    {
+        $error = app(WhatsAppHealth::class)->restart();
+
+        // no check right after: the session is still connecting and would show as disconnected
+        $error === null
+            ? Notification::make()->title(__('maintenance.whatsapp.restarted'))->success()->send()
+            : Notification::make()->title(__('maintenance.whatsapp.restart_failed'))->body($error)->danger()->send();
+    }
+
+    public function sendWhatsAppTestAction(): Action
+    {
+        return WhatsAppTestAction::make('sendWhatsAppTest')
+            ->size('sm')
+            ->after(fn () => app(WhatsAppHealth::class)->check());
     }
 
     public function runArtisan(string $command): void

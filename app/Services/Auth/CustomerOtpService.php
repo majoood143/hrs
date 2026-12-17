@@ -8,6 +8,7 @@ use App\Models\ServiceOrder;
 use App\Models\SiteSetting;
 use App\Services\Sms\SmsManager;
 use App\Services\WhatsApp\BilingualMessage;
+use App\Services\WhatsApp\WhatsAppHealth;
 use App\Services\WhatsApp\WhatsAppNotifier;
 use App\Support\MobileApp\MobilePosting;
 use App\Support\PhoneNumber;
@@ -54,12 +55,14 @@ class CustomerOtpService
 
     /**
      * Whether a code asked for on WhatsApp can go that way right now (else it goes by SMS). Any
-     * WhatsApp trouble (no Evolution set up, plugin tables missing) only means "use SMS".
+     * WhatsApp trouble (no Evolution set up, plugin tables missing, known to be down) only means "use SMS".
      */
     public function whatsappAvailable(): bool
     {
         return WhatsAppSettings::codesEnabled()
-            && (bool) rescue(fn () => ($notifier = $this->whatsapp()) && $notifier->isConfigured() && $notifier->instance() !== null, false, false);
+            && (bool) rescue(fn () => ($notifier = $this->whatsapp()) && $notifier->isConfigured() && $notifier->instance() !== null
+                // without SMS, a slow try on WhatsApp beats no code at all
+                && ! ($this->sms->canSend() && app(WhatsAppHealth::class)->isDown()), false, false);
     }
 
     /**

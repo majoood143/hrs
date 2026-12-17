@@ -20,6 +20,7 @@ use App\Support\Ads\AdStats;
 use App\Support\MobileApp\AppClient;
 use App\Support\MobileApp\MobileAds;
 use App\Support\MobileApp\MobileFeatures;
+use App\Support\MobileApp\MobileHighlight;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 
@@ -46,6 +47,8 @@ class HomeController extends Controller
 
         return [
             'data' => [
+                /** The video under the welcome block (admin → Mobile app → Highlighted video), null when there is none now. */
+                'highlight' => MobileHighlight::current(),
                 'ads' => AdResource::collection(tap($on('promos') ? $this->ads() : collect(), fn ($ads) => AdStats::impressions($ads, 'app'))),
                 'horses' => HorseForSaleListResource::collection($on('horses_for_sale')
                     ? HorseSalePost::visible()->with(['type', 'gender', 'city', 'country'])->latest('id')->take(self::PER_SECTION)->get()

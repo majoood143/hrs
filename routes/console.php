@@ -64,6 +64,10 @@ Schedule::command('youtube:check')->everyFifteenMinutes()->withoutOverlapping();
 // …and to the WhatsApp groups once an admin publishes them on the website (each video once).
 Schedule::command('youtube:send-to-groups')->everyFiveMinutes()->withoutOverlapping();
 
+// Is WhatsApp working? Tells the super admins when it stops (admin → Maintenance shows the result).
+// The lock ends after 10 minutes: left by a reboot, the default one would stop the checks for a day.
+Schedule::command('whatsapp:check')->everyFiveMinutes()->withoutOverlapping(10);
+
 // WhatsApp (Evolution API plugin): drop old webhook events and message history
 // (config/filament-evolution.php → cleanup; the admin alerts' own log is notification_logs).
 Schedule::command('evolution:cleanup')->dailyAt('03:30');

@@ -117,6 +117,27 @@ return [
         'truncated' => 'Only the most recent 64 MB of the file were searched. Download the file to search all of it.',
     ],
 
+    'whatsapp' => [
+        'title' => 'WhatsApp (Evolution API)',
+        'description' => 'Checked every 5 minutes. Super admins are told by email and the bell when it stops and when it works again.',
+        'stale' => 'Not checked recently',
+        'stale_advice' => 'The scheduler (cron) may not be running on the server. "Check now" checks once; if this message comes back later, the scheduler is stopped and no alerts go out.',
+        'version' => 'Evolution version',
+        'instance' => 'Sending number (instance)',
+        'last_day' => 'Last 24 hours',
+        'last_day_value' => ':sent sent, :failed failed',
+        'last_sent' => 'Last message sent',
+        'last_error' => 'Last error (:time)',
+        'checked' => 'Checked :time',
+        'check' => 'Check now',
+        'restart' => 'Restart session',
+        'restart_confirm' => 'Reconnect the WhatsApp session? Messages sent during the next few seconds may fail.',
+        'scan' => 'Scan QR code',
+        'checked_now' => 'WhatsApp: :state',
+        'restarted' => 'The session is restarting. Check again in a moment.',
+        'restart_failed' => 'The session could not be restarted.',
+    ],
+
     'quick_actions' => [
         'title' => 'Quick Actions',
         'description' => 'Common housekeeping commands, run without leaving the admin panel.',

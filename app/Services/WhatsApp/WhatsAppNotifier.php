@@ -8,6 +8,7 @@ use App\Support\WhatsAppSettings;
 use Illuminate\Support\Facades\Http;
 use Throwable;
 use WallaceMartinss\FilamentEvolution\Enums\StatusConnectionEnum;
+use WallaceMartinss\FilamentEvolution\Exceptions\EvolutionApiException;
 use WallaceMartinss\FilamentEvolution\Models\WhatsappInstance;
 use WallaceMartinss\FilamentEvolution\Models\WhatsappMessage;
 use WallaceMartinss\FilamentEvolution\Services\EvolutionClient;
@@ -99,6 +100,7 @@ class WhatsAppNotifier
         $instance = null;
         $response = null;
         $error = null;
+        $fault = [];
 
         try {
             $instance = $this->instance();
@@ -116,6 +118,11 @@ class WhatsAppNotifier
             }
         } catch (Throwable $e) {
             $error = 'WhatsApp error: '.$e->getMessage();
+            // WhatsAppHealth counts Evolution's own faults (no answer = 0, a 5xx, a dead session), not refused numbers
+            $fault = $e instanceof EvolutionApiException ? [
+                'http_status' => $e->getCode(),
+                'fault' => $e instanceof EvolutionFault || $e->getCode() === 0 || $e->getCode() >= 500,
+            ] : [];
         }
 
         return NotificationLog::create([
@@ -126,7 +133,7 @@ class WhatsAppNotifier
             'message' => $sensitive ? null : $message,
             'provider_reference' => $response['key']['id'] ?? null,
             'error' => $error,
-            'response' => $response ?? ($instance ? ['instance' => $instance->name] : null),
+            'response' => $response ?? ($instance ? ['instance' => $instance->name] + $fault : null),
         ]);
     }
 

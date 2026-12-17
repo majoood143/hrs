@@ -10,10 +10,12 @@ use App\Models\Jockey;
 use App\Models\ToolSalePost;
 use App\Models\Trainer;
 use App\Models\TransferPost;
+use App\Services\WhatsApp\WhatsAppHealth;
 use App\Support\Api\PostingLimit;
 use App\Support\MobileApp\MobilePosting;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
@@ -109,6 +111,67 @@ class PostingTest extends TestCase
             ->assertJsonPath('demo_code', fn ($code) => preg_match('/^\d{6}$/', (string) $code) === 1);
 
         $this->assertSame(['whatsapp' => 'failed', 'sms' => 'sent'], DB::table('notification_logs')->orderBy('id')->pluck('status', 'channel')->all());
+    }
+
+    /** What the last WhatsApp check found (whatsapp:check), with an instance that says it is connected. */
+    private function whatsAppCheck(string $state, int $minutesAgo = 0, ?int $faultMinutesAgo = null): void
+    {
+        WhatsappInstance::query()->firstOrCreate(['name' => 'muhra'], ['number' => '96890000001', 'status' => 'open']);
+        Http::fake(['evo.test/*' => Http::response(['key' => ['id' => 'MSG-1']], 201)]);
+        Cache::forever(WhatsAppHealth::CACHE_KEY, [
+            'state' => $state, 'checked_at' => now()->subMinutes($minutesAgo)->toIso8601String(), 'instance' => 'muhra', 'version' => null,
+            'bad_checks' => 1, 'alerted' => false,
+        ]);
+
+        foreach ($faultMinutesAgo === null ? [] : [1, 2] as $ignored) {
+            DB::table('notification_logs')->insert([
+                'channel' => 'whatsapp', 'type' => 'test', 'recipient' => '96891234567', 'status' => 'failed',
+                'response' => json_encode(['fault' => true]), 'created_at' => now()->subMinutes($faultMinutesAgo),
+            ]);
+        }
+    }
+
+    private function codeChannel(): ?string
+    {
+        return $this->postJson('/api/v1/verification/request', ['phone' => self::PHONE])->json('channel');
+    }
+
+    public function test_codes_skip_whatsapp_while_it_is_down(): void
+    {
+        $this->whatsAppCheck('unreachable');
+
+        $this->getJson('/api/v1/app-config')->assertJsonPath('data.verification', ['whatsapp' => false, 'sms' => true]);
+        $this->assertSame('sms', $this->codeChannel());
+        Http::assertNothingSent();
+    }
+
+    public function test_an_old_whatsapp_check_is_ignored(): void
+    {
+        $this->whatsAppCheck('unreachable', minutesAgo: 16);
+
+        $this->assertSame('whatsapp', $this->codeChannel());
+    }
+
+    public function test_codes_skip_whatsapp_right_after_failed_sends(): void
+    {
+        $this->whatsAppCheck('sending_fails', faultMinutesAgo: 9);
+
+        $this->assertSame('sms', $this->codeChannel());
+    }
+
+    public function test_whatsapp_is_tried_again_some_time_after_failed_sends(): void
+    {
+        $this->whatsAppCheck('sending_fails', faultMinutesAgo: 11);
+
+        $this->assertSame('whatsapp', $this->codeChannel());
+    }
+
+    public function test_whatsapp_is_still_tried_when_sms_cannot_send(): void
+    {
+        $this->settings(['sms.driver' => '']);
+        $this->whatsAppCheck('unreachable');
+
+        $this->assertSame('whatsapp', $this->codeChannel());
     }
 
     public function test_sms_is_used_when_asked_for_when_no_instance_is_connected_or_when_whatsapp_codes_are_off(): void

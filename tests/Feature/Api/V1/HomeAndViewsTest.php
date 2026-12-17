@@ -62,6 +62,34 @@ class HomeAndViewsTest extends TestCase
             ->assertJsonPath('data.posts.0.slug', 'news');
     }
 
+    public function test_home_has_the_highlighted_video_only_between_its_dates(): void
+    {
+        $this->getJson('/api/v1/home')->assertOk()->assertJsonPath('data.highlight', null);
+
+        $highlight = [
+            'enabled' => true, 'live' => true, 'youtube_url' => 'https://youtu.be/dQw4w9WgXcQ',
+            'title' => ['en' => 'Race day', 'ar' => 'يوم السباق'],
+            'starts_at' => '2026-12-20 12:00:00', 'ends_at' => '2026-12-20 16:00:00',
+        ];
+        $this->seedApiSettings(['mobile.highlight' => json_encode($highlight)]);
+
+        $this->travelTo('2026-12-20 11:59:00');
+        $this->getJson('/api/v1/home')->assertJsonPath('data.highlight', null);
+
+        $this->travelTo('2026-12-20 12:00:00');
+        $this->getJson('/api/v1/home')->assertJsonPath('data.highlight', ['youtube_id' => 'dQw4w9WgXcQ', 'title' => 'Race day', 'live' => true]);
+        $this->getJson('/api/v1/home', ['Accept-Language' => 'ar'])->assertJsonPath('data.highlight.title', 'يوم السباق');
+
+        $this->travelTo('2026-12-20 16:00:00');
+        $this->getJson('/api/v1/home')->assertJsonPath('data.highlight', null);
+
+        $this->seedApiSettings(['mobile.highlight' => json_encode(['title' => ['en' => 'Replay'], 'starts_at' => null, 'ends_at' => null] + $highlight)]);
+        $this->getJson('/api/v1/home', ['Accept-Language' => 'ar'])->assertJsonPath('data.highlight.title', 'Replay');
+
+        $this->seedApiSettings(['mobile.highlight' => json_encode(['enabled' => false, 'starts_at' => null, 'ends_at' => null] + $highlight)]);
+        $this->getJson('/api/v1/home')->assertJsonPath('data.highlight', null);
+    }
+
     public function test_home_shows_no_promos_when_the_website_homepage_has_none(): void
     {
         $this->row('cms_pages', ['slug' => 'home', 'is_homepage' => true, 'content' => json_encode([['type' => 'hero', 'data' => []]])]);

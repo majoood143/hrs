@@ -60,4 +60,31 @@ return [
         'test_sent' => 'Test message sent.',
         'test_failed' => 'The test message could not be sent.',
     ],
+
+    'health' => [
+        'states' => [
+            'ok' => 'Working',
+            'off' => 'Not in use',
+            'no_instance' => 'No number connected',
+            'unreachable' => 'Not answering',
+            'bad_key' => 'Key refused',
+            'disconnected' => 'WhatsApp disconnected',
+            'sending_fails' => 'Messages are failing',
+        ],
+        'advice' => [
+            'ok' => '',
+            'off' => 'WhatsApp alerts and codes are switched off, or Evolution is not set up.',
+            'no_instance' => 'Create the instance under WhatsApp → Instances, or choose it in General Settings → WhatsApp.',
+            'unreachable' => 'Check on the server that the Evolution container is running, and read its log.',
+            'bad_key' => 'Check EVOLUTION_API_KEY in the website\'s .env.',
+            'disconnected' => 'Open the instance and press Connect to scan the QR code again with the sending phone. If there is no Connect button, press Refresh first.',
+            'sending_fails' => 'Restart the session, then send a test message.',
+        ],
+        'alert' => [
+            'down_title' => 'WhatsApp has stopped working',
+            'up_title' => 'WhatsApp is working again',
+            'up_body' => 'Messages are being sent again.',
+            'button' => 'Open Maintenance',
+        ],
+    ],
 ];

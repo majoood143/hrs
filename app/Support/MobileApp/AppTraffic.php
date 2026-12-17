@@ -110,16 +110,16 @@ class AppTraffic
 
     /**
      * A period (PERIODS; `custom` with `from`/`to` as Y-m-d) against the same number of days just before
-     * it, or the same days a year earlier (`compare` = last_year; 29 February falls on the 28th). `days` and the series run day by day; `sections` = label key => screens viewed, most first.
+     * it, or the same days a year earlier (`compare` = last_year; 29 February falls on the 28th). `days` and the series run day by day; `sections` = label key => screens viewed, most first; `versions` = see versions().
      *
-     * @return array{compare: string, first: string, last: string, previous_first: string, previous_last: string, days: list<string>, active: list<int>, installs: list<int>, screens: list<int>, phones: int, phones_before: int, installs_total: int, installs_before: int, views: int, views_before: int, platforms: array<string, int>, sections: array<string, int>}
+     * @return array{compare: string, first: string, last: string, previous_first: string, previous_last: string, days: list<string>, active: list<int>, installs: list<int>, screens: list<int>, phones: int, phones_before: int, installs_total: int, installs_before: int, views: int, views_before: int, platforms: array<string, int>, sections: array<string, int>, versions: list<array{version: ?string, phones: int, ios: int, android: int, installs: int}>}
      */
     public static function report(string $period = self::DEFAULT_PERIOD, ?string $from = null, ?string $to = null, string $compare = 'previous'): array
     {
         [$first, $last] = self::range($period, $from, $to);
         $compare = in_array($compare, self::COMPARE, true) ? $compare : 'previous';
 
-        return CachedWidgetCounts::remember('app-traffic.'.$first->toDateString().'.'.$last->toDateString().'.'.$compare, function () use ($first, $last, $compare) {
+        return CachedWidgetCounts::remember('app-traffic.v2.'.$first->toDateString().'.'.$last->toDateString().'.'.$compare, function () use ($first, $last, $compare) {
             $zone = BookingSlot::timezone();
             $count = (int) $first->diffInDays($last) + 1;
             $from = $first->utc();
@@ -173,8 +173,38 @@ class AppTraffic
                 'views_before' => $previous('screen_viewed')->count(),
                 'platforms' => collect(AppClient::PLATFORMS)->mapWithKeys(fn (string $platform) => [$platform => $phones($views->where('platform', $platform))])->all(),
                 'sections' => $sections,
+                'versions' => self::versions($from, $until),
             ];
         });
+    }
+
+    /**
+     * The phones active in a period by app version, newest first: a phone counts once, under the newest
+     * version it used. `installs` = first opened on that version. A null version = the app did not say.
+     *
+     * @return list<array{version: ?string, phones: int, ios: int, android: int, installs: int}>
+     */
+    private static function versions(CarbonImmutable $from, CarbonImmutable $until): array
+    {
+        // One row per phone, under its newest version of the period.
+        $newest = fn (string $name) => self::events($name)->where('occurred_at', '>=', $from)->where('occurred_at', '<', $until)
+            ->select('install_id', 'platform', 'app_version')->distinct()->get()
+            ->sort(fn (object $a, object $b) => AppVersion::compare($b->app_version ?? '0', $a->app_version ?? '0'))
+            ->unique('install_id')
+            ->groupBy(fn (object $row) => $row->app_version ?? '');
+        $phones = $newest('screen_viewed');
+        $installs = $newest('first_open');
+
+        return $phones->keys()->merge($installs->keys())->map(fn ($version) => (string) $version)->unique()
+            ->sort(fn (string $a, string $b) => AppVersion::compare($b ?: '0', $a ?: '0'))
+            ->map(fn (string $version) => [
+                'version' => $version === '' ? null : $version,
+                'phones' => $phones->get($version, collect())->count(),
+                'ios' => $phones->get($version, collect())->where('platform', 'ios')->count(),
+                'android' => $phones->get($version, collect())->where('platform', 'android')->count(),
+                'installs' => $installs->get($version, collect())->count(),
+            ])
+            ->values()->all();
     }
 
     /** The label key of the section a route of the app belongs to: `/horses/12`, `/directory/places/stables`. */

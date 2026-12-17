@@ -17,6 +17,7 @@ return [
         'profile' => 'Profile',
         'auto_push' => 'Automatic notifications',
         'images' => 'Services screen',
+        'highlight' => 'Highlighted video',
         'ads' => 'Ad zones',
         'links' => 'Website links',
         'onboarding' => 'Onboarding',
@@ -132,6 +133,16 @@ return [
         'daily_cap' => 'Automatic notifications per phone in 24 hours',
         'daily_cap_help' => 'Beyond this a phone gets nothing more that day, though the messages still show for other phones. Campaigns you write count separately. 1 to 20.',
         'daily_cap_placeholder' => 'e.g. 3',
+    ],
+
+    'highlight' => [
+        'help' => 'One YouTube video at the top of the app\'s Home, under the welcome block: a race stream or a replay. It plays inside the app. Outside its dates, Home does not show it.',
+        'enabled' => 'Show this video on Home',
+        'youtube_url_help' => 'A stream already scheduled on YouTube can be added before it starts. The video\'s owner must allow it to play on other sites, so try it in the app once.',
+        'title' => 'Title',
+        'title_placeholder' => 'e.g. Race day at Al Rahba',
+        'live' => 'Show the "Live" badge',
+        'live_help' => 'The app does not ask YouTube: the badge shows for as long as the video does. Start at the first race and set an end.',
     ],
 
     'ads' => [

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages\Settings;
 
+use App\Filament\Support\WhatsAppTestAction;
 use App\Models\Expense;
 use App\Models\SiteSetting;
 use App\Models\StableExtra;
@@ -713,36 +714,7 @@ class GeneralSettings extends Page implements HasForms
                             ->columnSpanFull(),
 
                         Actions::make([
-                            Action::make('sendWhatsAppTest')
-                                ->label(__('admin_whatsapp.actions.test'))
-                                ->icon('heroicon-o-paper-airplane')
-                                ->color('gray')
-                                ->modalHeading(__('admin_whatsapp.actions.test'))
-                                ->modalDescription(__('admin_whatsapp.actions.test_desc'))
-                                ->schema([
-                                    TextInput::make('phone')
-                                        ->label(__('admin_whatsapp.fields.test_phone'))
-                                        ->tel()
-                                        ->required()
-                                        ->default(fn (): ?string => WhatsAppSettings::recipients()[0] ?? null),
-                                ])
-                                ->action(function (array $data): void {
-                                    if (! PhoneNumber::normalize($data['phone'] ?? null)) {
-                                        Notification::make()->title(__('admin_whatsapp.notifications.bad_phone'))->danger()->send();
-
-                                        return;
-                                    }
-
-                                    $log = app(WhatsAppNotifier::class)->send(
-                                        $data['phone'],
-                                        __('whatsapp.test', ['site' => SiteSetting::siteName()]),
-                                        'test',
-                                    );
-
-                                    $log->status === 'sent'
-                                        ? Notification::make()->title(__('admin_whatsapp.notifications.test_sent'))->success()->send()
-                                        : Notification::make()->title(__('admin_whatsapp.notifications.test_failed'))->body((string) $log->error)->danger()->persistent()->send();
-                                }),
+                            WhatsAppTestAction::make('sendWhatsAppTest'),
                         ])->key('whatsappTestActions')->columnSpanFull(),
                     ]),
 

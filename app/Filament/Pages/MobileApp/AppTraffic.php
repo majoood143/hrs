@@ -6,6 +6,7 @@ use App\Filament\Insights\AppTraffic\TrafficChart;
 use App\Filament\Insights\AppTraffic\TrafficPlatforms;
 use App\Filament\Insights\AppTraffic\TrafficSections;
 use App\Filament\Insights\AppTraffic\TrafficStats;
+use App\Filament\Insights\AppTraffic\TrafficVersions;
 use App\Models\BookingSlot;
 use App\Services\Exports\ExportCsv;
 use App\Services\Exports\ExportDocument;
@@ -102,7 +103,7 @@ class AppTraffic extends BaseDashboard
     {
         $actions = [];
 
-        foreach (['days', 'sections'] as $table) {
+        foreach (['days', 'sections', 'versions'] as $table) {
             foreach (['csv', 'pdf'] as $format) {
                 $actions[] = Action::make('export'.ucfirst($table).ucfirst($format))
                     ->label(__('admin_widgets.traffic.table_'.$table).' · '.strtoupper($format))
@@ -120,13 +121,24 @@ class AppTraffic extends BaseDashboard
         ];
     }
 
-    /** The period's days (active phones, new installs, screens) or its sections, with the totals above them in the PDF. */
+    /** The period's days (active phones, new installs, screens), its sections or its app versions, with the totals above them in the PDF. */
     private function download(string $table, string $format): StreamedResponse
     {
         $r = $this->report();
-        $rows = $table === 'days'
-            ? array_map(fn (string $day, int $active, int $new, int $screens) => [$day, (string) $active, (string) $new, (string) $screens], $r['days'], $r['active'], $r['installs'], $r['screens'])
-            : array_map(fn (string $label, int $views) => [__($label), (string) $views], array_keys($r['sections']), $r['sections']);
+        [$headings, $rows] = match ($table) {
+            'days' => [
+                [__('admin_widgets.traffic.day'), __('admin_widgets.traffic.active'), __('admin_widgets.traffic.new'), __('admin_widgets.traffic.views')],
+                array_map(fn (string $day, int $active, int $new, int $screens) => [$day, (string) $active, (string) $new, (string) $screens], $r['days'], $r['active'], $r['installs'], $r['screens']),
+            ],
+            'versions' => [
+                [__('admin_widgets.traffic.version'), __('admin_widgets.traffic.active'), __('admin_widgets.traffic.ios'), __('admin_widgets.traffic.android'), __('admin_widgets.traffic.new')],
+                array_map(fn (array $v) => [$v['version'] ?? __('admin_widgets.traffic.version_unknown'), (string) $v['phones'], (string) $v['ios'], (string) $v['android'], (string) $v['installs']], $r['versions']),
+            ],
+            default => [
+                [__('admin_widgets.traffic.section'), __('admin_widgets.traffic.views')],
+                array_map(fn (string $label, int $views) => [__($label), (string) $views], array_keys($r['sections']), $r['sections']),
+            ],
+        };
 
         $document = new ExportDocument(
             layout: ExportDocument::TABLE,
@@ -141,9 +153,7 @@ class AppTraffic extends BaseDashboard
                 __('admin_widgets.traffic.android') => (string) $r['platforms']['android'],
                 __('admin_export.generated') => now()->format('Y-m-d H:i'),
             ],
-            headings: $table === 'days'
-                ? [__('admin_widgets.traffic.day'), __('admin_widgets.traffic.active'), __('admin_widgets.traffic.new'), __('admin_widgets.traffic.views')]
-                : [__('admin_widgets.traffic.section'), __('admin_widgets.traffic.views')],
+            headings: $headings,
             rows: fn (?int $limit) => array_slice($rows, 0, $limit),
             total: count($rows),
         );
@@ -179,6 +189,6 @@ class AppTraffic extends BaseDashboard
 
     public function getWidgets(): array
     {
-        return [TrafficStats::class, TrafficChart::class, TrafficPlatforms::class, TrafficSections::class];
+        return [TrafficStats::class, TrafficChart::class, TrafficPlatforms::class, TrafficVersions::class, TrafficSections::class];
     }
 }

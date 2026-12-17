@@ -3,6 +3,8 @@
     $usage = $this->usageStats();
     $logFiles = $this->logFiles();
     $log = $this->logEntries();
+    $whatsApp = $this->whatsAppCard();
+    $whatsAppState = $whatsApp['state'];
     $levelColors = [
         'emergency' => 'danger', 'alert' => 'danger', 'critical' => 'danger', 'error' => 'danger',
         'warning' => 'warning', 'notice' => 'info', 'info' => 'info', 'debug' => 'gray',
@@ -55,6 +57,77 @@
                     </p>
                 </div>
             @endif
+        </x-filament::section>
+
+        <x-filament::section
+            :heading="__('maintenance.whatsapp.title')"
+            :description="__('maintenance.whatsapp.description')"
+            icon="heroicon-o-chat-bubble-left-right"
+        >
+            <div class="flex flex-col gap-4">
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                    @if ($whatsAppState === null)
+                        <x-filament::badge color="warning" icon="heroicon-o-clock">{{ __('maintenance.whatsapp.stale') }}</x-filament::badge>
+                    @elseif ($whatsAppState->isFault())
+                        <x-filament::badge color="danger" icon="heroicon-o-x-circle">{{ $whatsAppState->label() }}</x-filament::badge>
+                    @elseif ($whatsAppState === \App\Enums\WhatsAppState::Ok)
+                        <x-filament::badge color="success" icon="heroicon-o-check-circle">{{ $whatsAppState->label() }}</x-filament::badge>
+                    @else
+                        <x-filament::badge color="gray" icon="heroicon-o-minus-circle">{{ $whatsAppState->label() }}</x-filament::badge>
+                    @endif
+
+                    @if ($whatsApp['checked_at'])
+                        <span class="text-xs text-gray-500 dark:text-gray-400">
+                            {{ __('maintenance.whatsapp.checked', ['time' => $whatsApp['checked_at']->diffForHumans()]) }}
+                        </span>
+                    @endif
+                </div>
+
+                @if (filled($whatsAppAdvice = $whatsAppState ? $whatsAppState->advice() : __('maintenance.whatsapp.stale_advice')))
+                    <p class="text-sm text-gray-950 dark:text-white">{{ $whatsAppAdvice }}</p>
+                @endif
+
+                <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                    @foreach ([
+                        'instance' => $whatsApp['instance'],
+                        'version' => $whatsApp['version'],
+                        'last_day' => __('maintenance.whatsapp.last_day_value', ['sent' => $whatsApp['sent'], 'failed' => $whatsApp['failed']]),
+                        'last_sent' => $whatsApp['last_sent_at']?->diffForHumans(),
+                    ] as $key => $value)
+                        <div class="rounded-lg bg-gray-50 px-4 py-3 dark:bg-white/5">
+                            <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">{{ __('maintenance.whatsapp.'.$key) }}</p>
+                            <p class="mt-1 text-sm font-semibold text-gray-950 dark:text-white"><bdi>{{ $value ?? '—' }}</bdi></p>
+                        </div>
+                    @endforeach
+                </div>
+
+                @if ($whatsApp['last_error'])
+                    <div class="text-xs text-gray-500 dark:text-gray-400">
+                        <p>{{ __('maintenance.whatsapp.last_error', ['time' => $whatsApp['last_error_at']->diffForHumans()]) }}</p>
+                        <p dir="ltr" class="mt-1 break-words font-mono">{{ $whatsApp['last_error'] }}</p>
+                    </div>
+                @endif
+
+                <div class="flex flex-wrap gap-2">
+                    <x-filament::button size="sm" color="gray" icon="heroicon-o-arrow-path" wire:click="checkWhatsApp">
+                        {{ __('maintenance.whatsapp.check') }}
+                    </x-filament::button>
+                    @if ($whatsApp['configured'])
+                        {{ $this->sendWhatsAppTestAction }}
+                    @endif
+                    @if (in_array($whatsAppState?->value, ['ok', 'sending_fails'], true))
+                        <x-filament::button size="sm" color="warning" icon="heroicon-o-arrow-uturn-right" wire:click="restartWhatsApp"
+                            wire:confirm="{{ __('maintenance.whatsapp.restart_confirm') }}">
+                            {{ __('maintenance.whatsapp.restart') }}
+                        </x-filament::button>
+                    @endif
+                    @if ($whatsApp['instance_url'])
+                        <x-filament::button size="sm" color="gray" icon="heroicon-o-qr-code" tag="a" :href="$whatsApp['instance_url']">
+                            {{ __('maintenance.whatsapp.scan') }}
+                        </x-filament::button>
+                    @endif
+                </div>
+            </div>
         </x-filament::section>
 
         <x-filament::section

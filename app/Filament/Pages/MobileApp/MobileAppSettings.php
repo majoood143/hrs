@@ -10,6 +10,7 @@ use App\Support\MobileApp\AppVersion;
 use App\Support\MobileApp\MobileAds;
 use App\Support\MobileApp\MobileAutoPush;
 use App\Support\MobileApp\MobileFeatures;
+use App\Support\MobileApp\MobileHighlight;
 use App\Support\MobileApp\MobileImages;
 use App\Support\MobileApp\MobileMaintenance;
 use App\Support\MobileApp\MobileOnboarding;
@@ -17,8 +18,10 @@ use App\Support\MobileApp\MobilePages;
 use App\Support\MobileApp\MobilePosting;
 use App\Support\MobileApp\MobileProfile;
 use App\Support\MobileApp\MobileUpdates;
+use App\Support\YouTube;
 use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -78,7 +81,7 @@ class MobileAppSettings extends Page implements HasForms
         $this->form->fill(self::currentState());
     }
 
-    /** @return array{features: array<string, mixed>, updates: array<string, mixed>, maintenance: array<string, mixed>, posting: array<string, mixed>, profile: array{fields: list<string>}, auto_push: array<string, mixed>, images: array<string, string|null>, ads: array<string, int|null>, onboarding: array<string, mixed>, pages: list<array{page_id: int, placement: string}>, links: array<string, mixed>} */
+    /** @return array{features: array<string, mixed>, updates: array<string, mixed>, maintenance: array<string, mixed>, posting: array<string, mixed>, profile: array{fields: list<string>}, auto_push: array<string, mixed>, images: array<string, string|null>, highlight: array<string, mixed>, ads: array<string, int|null>, onboarding: array<string, mixed>, pages: list<array{page_id: int, placement: string}>, links: array<string, mixed>} */
     private static function currentState(): array
     {
         return [
@@ -89,6 +92,7 @@ class MobileAppSettings extends Page implements HasForms
             'profile' => MobileProfile::settings(),
             'auto_push' => MobileAutoPush::settings(),
             'images' => MobileImages::settings(),
+            'highlight' => MobileHighlight::settings(),
             'ads' => MobileAds::settings(),
             'onboarding' => MobileOnboarding::settings(),
             'pages' => MobilePages::settings(),
@@ -123,6 +127,9 @@ class MobileAppSettings extends Page implements HasForms
                     Tab::make(__('admin_mobile_app.tabs.images'))
                         ->icon('heroicon-o-photo')
                         ->schema($this->imageSections()),
+                    Tab::make(__('admin_mobile_app.tabs.highlight'))
+                        ->icon('heroicon-o-play-circle')
+                        ->schema($this->highlightSections()),
                     Tab::make(__('admin_mobile_app.tabs.ads'))
                         ->icon('heroicon-o-megaphone')
                         ->schema($this->adSections()),
@@ -363,6 +370,58 @@ class MobileAppSettings extends Page implements HasForms
     }
 
     /** @return list<Section> */
+    private function highlightSections(): array
+    {
+        $enabled = fn (Get $get): bool => (bool) $get('highlight.enabled');
+
+        return [
+            Section::make(__('admin_mobile_app.tabs.highlight'))
+                ->description(__('admin_mobile_app.highlight.help'))
+                ->columns(['default' => 1, 'md' => 2])
+                ->schema([
+                    Toggle::make('highlight.enabled')
+                        ->label(__('admin_mobile_app.highlight.enabled'))
+                        ->live()
+                        ->columnSpanFull(),
+                    TextInput::make('highlight.youtube_url')
+                        ->label(__('videos.fields.youtube_url'))
+                        ->helperText(__('admin_mobile_app.highlight.youtube_url_help'))
+                        ->required($enabled)
+                        ->maxLength(255)
+                        ->rule(fn () => function (string $attribute, mixed $value, \Closure $fail): void {
+                            if (filled($value) && YouTube::videoId($value) === null) {
+                                $fail(__('videos.validation.youtube_url'));
+                            }
+                        })
+                        ->columnSpanFull(),
+                    ...array_map(fn (string $locale) => TextInput::make("highlight.title.{$locale}")
+                        ->label(__('admin_mobile_app.highlight.title').' ('.config("languages.available.{$locale}.name", $locale).')')
+                        ->placeholder(__('admin_mobile_app.highlight.title_placeholder', [], $locale))
+                        ->required(fn (Get $get): bool => $enabled($get) && $locale === config('languages.default', 'en'))
+                        ->maxLength(120)
+                        ->extraInputAttributes($locale === 'ar' ? ['dir' => 'rtl'] : []), MobileUpdates::locales()),
+                    DateTimePicker::make('highlight.starts_at')
+                        ->label(__('admin_mobile_app.fields.starts_at'))
+                        ->helperText(__('admin_mobile_app.fields.dates_help', ['zone' => config('stable_bookings.timezone', 'Asia/Muscat')]))
+                        ->native(false)
+                        ->seconds(false),
+                    DateTimePicker::make('highlight.ends_at')
+                        ->label(__('admin_mobile_app.fields.ends_at'))
+                        ->native(false)
+                        ->seconds(false)
+                        // a forgotten stream must not stay "Live" for days
+                        ->required(fn (Get $get): bool => $enabled($get) && $get('highlight.live'))
+                        ->after('highlight.starts_at'),
+                    Toggle::make('highlight.live')
+                        ->label(__('admin_mobile_app.highlight.live'))
+                        ->helperText(__('admin_mobile_app.highlight.live_help'))
+                        ->live()
+                        ->columnSpanFull(),
+                ]),
+        ];
+    }
+
+    /** @return list<Section> */
     private function adSections(): array
     {
         return [
@@ -511,6 +570,7 @@ class MobileAppSettings extends Page implements HasForms
         MobileProfile::save((array) ($state['profile'] ?? []));
         MobileAutoPush::save((array) ($state['auto_push'] ?? []));
         MobileImages::save((array) ($state['images'] ?? []));
+        MobileHighlight::save((array) ($state['highlight'] ?? []));
         MobileAds::save((array) ($state['ads'] ?? []));
         MobileOnboarding::save((array) ($state['onboarding'] ?? []));
         MobilePages::save((array) ($state['pages'] ?? []));

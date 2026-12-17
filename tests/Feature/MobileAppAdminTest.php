@@ -15,6 +15,7 @@ use App\Support\MobileApp\AppLinks;
 use App\Support\MobileApp\MobileAds;
 use App\Support\MobileApp\MobileAutoPush;
 use App\Support\MobileApp\MobileFeatures;
+use App\Support\MobileApp\MobileHighlight;
 use App\Support\MobileApp\MobileMaintenance;
 use App\Support\MobileApp\MobileOnboarding;
 use App\Support\MobileApp\MobilePages;
@@ -101,6 +102,36 @@ class MobileAppAdminTest extends TestCase
         $properties = json_decode($log->properties, true);
         $this->assertTrue($properties['old']['features']['blog']['enabled']);
         $this->assertFalse($properties['attributes']['features']['blog']['enabled']);
+    }
+
+    public function test_the_highlighted_video_needs_a_youtube_link_a_title_and_an_end_when_live(): void
+    {
+        $page = Livewire::test(MobileAppSettings::class)
+            ->assertFormSet(['highlight.enabled' => false])
+            ->fillForm(['highlight.enabled' => true, 'highlight.live' => true, 'highlight.youtube_url' => 'https://example.com/video'])
+            ->call('save')
+            ->assertHasFormErrors(['highlight.youtube_url', 'highlight.title.en', 'highlight.ends_at'])
+            ->fillForm([
+                'highlight.youtube_url' => 'https://www.youtube.com/live/dQw4w9WgXcQ?si=x',
+                'highlight.title.en' => 'Race day',
+                'highlight.starts_at' => '2026-12-20 16:00',
+                'highlight.ends_at' => '2026-12-20 15:00',
+            ])
+            ->call('save')
+            ->assertHasFormErrors(['highlight.ends_at'])
+            ->fillForm(['highlight.ends_at' => '2026-12-20 20:00'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        // typed in Muscat, kept in UTC
+        $this->assertSame('2026-12-20 12:00:00', Carbon::parse(MobileHighlight::settings()['starts_at'])->toDateTimeString());
+        $this->assertSame('2026-12-20 16:00:00', Carbon::parse(MobileHighlight::settings()['ends_at'])->toDateTimeString());
+
+        // a replay needs no dates
+        $page->fillForm(['highlight.live' => false, 'highlight.starts_at' => null, 'highlight.ends_at' => null])
+            ->call('save')
+            ->assertHasNoFormErrors();
+        $this->assertSame(['youtube_id' => 'dQw4w9WgXcQ', 'title' => 'Race day', 'live' => false], MobileHighlight::current());
     }
 
     public function test_a_minimum_above_the_latest_version_or_a_malformed_version_is_refused(): void
