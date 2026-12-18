@@ -59,8 +59,10 @@ Schedule::command('forms:reload-race-runners')->hourly()->withoutOverlapping();
 Schedule::command('racing:result-alerts')->everyTenMinutes()->withoutOverlapping();
 
 // Watched YouTube channels (admin → YouTube channels): new videos → the inbox + a WhatsApp alert.
-// YouTube refreshes the feeds with some delay anyway, so checking more often gains little.
-Schedule::command('youtube:check')->everyFifteenMinutes()->withoutOverlapping();
+// Channels live on the app's Home are asked through the API each time (3 quota units, ~860 a day per channel
+// of the free 10,000), the others every 15 minutes: their feeds are that old anyway.
+// One job, so two checks never take the same channel; its lock ends after 10 minutes (see whatsapp:check).
+Schedule::command('youtube:check --due')->everyFiveMinutes()->withoutOverlapping(10);
 // …and to the WhatsApp groups once an admin publishes them on the website (each video once).
 Schedule::command('youtube:send-to-groups')->everyFiveMinutes()->withoutOverlapping();
 

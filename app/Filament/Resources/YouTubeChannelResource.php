@@ -141,6 +141,10 @@ class YouTubeChannelResource extends Resource
                         ->label(__('admin_youtube.fields.notify'))
                         ->helperText(__('admin_youtube.fields.notify_helper'))
                         ->default(true),
+
+                    Toggle::make('highlight_live')
+                        ->label(__('admin_youtube.fields.highlight_live'))
+                        ->helperText(__('admin_youtube.fields.highlight_live_helper')),
                 ]),
         ]);
     }
@@ -186,6 +190,10 @@ class YouTubeChannelResource extends Resource
                     ->icon(fn (YouTubeChannel $record) => $record->last_error ? 'heroicon-o-exclamation-triangle' : null)
                     ->iconColor('danger')
                     ->sortable(),
+
+                ToggleColumn::make('highlight_live')
+                    ->label(__('admin_youtube.fields.highlight_live'))
+                    ->disabled(fn (YouTubeChannel $record) => ! static::canEdit($record)),
 
                 ToggleColumn::make('is_active')
                     ->label(__('admin_youtube.fields.is_active'))

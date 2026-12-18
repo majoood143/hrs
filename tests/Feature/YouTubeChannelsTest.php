@@ -14,6 +14,7 @@ use App\Models\YouTubeChannelVideo;
 use App\Services\WhatsApp\BilingualMessage;
 use App\Services\YouTube\ChannelWatcher;
 use App\Services\YouTube\YouTubeClient;
+use App\Support\MobileApp\MobileHighlight;
 use App\Support\WhatsAppSettings;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
@@ -76,6 +77,7 @@ class YouTubeChannelsTest extends TestCase
         (require database_path('migrations/2026_10_18_000001_create_youtube_channel_tables.php'))->up();
         (require database_path('migrations/2026_10_23_000001_add_automation_to_youtube_channels.php'))->up();
         (require database_path('migrations/2026_12_01_000001_add_group_sent_at_to_youtube_channel_videos.php'))->up();
+        (require database_path('migrations/2026_12_18_000001_add_highlight_live_to_youtube_channels.php'))->up();
 
         $this->folderId = DB::table('video_folders')->insertGetId([
             'name' => json_encode(['en' => 'Races', 'ar' => 'السباقات']), 'slug' => 'races',
@@ -144,6 +146,8 @@ class YouTubeChannelsTest extends TestCase
             'www.googleapis.com/youtube/v3/videos*' => $apiStatus === 200
                 ? Http::response(self::details($details))
                 : Http::response(['error' => ['code' => $apiStatus, 'errors' => [['reason' => 'quotaExceeded']]]], $apiStatus),
+            // highlighted channels ask the uploads playlist first, then fall back to the feed
+            'www.googleapis.com/youtube/v3/playlistItems*' => Http::response('', 500),
             'www.googleapis.com/youtube/v3/channels*' => Http::response(['items' => [[
                 'id' => self::CHANNEL,
                 'snippet' => ['title' => 'Royal Cavalry', 'customUrl' => '@royalcavalry', 'thumbnails' => ['default' => ['url' => 'https://yt3.example/c.jpg']]],
@@ -332,6 +336,113 @@ class YouTubeChannelsTest extends TestCase
         $this->assertSame('stream', $live->kind);
         $this->assertSame(7200, $live->duration_seconds);
         Queue::assertNothingPushed();
+    }
+
+    public function test_a_live_stream_shows_on_the_apps_home_until_it_ends_even_out_of_the_feed(): void
+    {
+        Queue::fake();
+        $channel = $this->watchedChannel(['highlight_live' => true]);
+        $live = ['live0000001' => ['snippet' => ['liveBroadcastContent' => 'live'], 'liveStreamingDetails' => ['actualStartTime' => '2026-10-18T09:00:00Z']]];
+        $this->fakeYouTube(self::feed([['live0000001', 'Race day live']]), $live);
+        app(ChannelWatcher::class)->check($channel);
+
+        $shown = ['youtube_id' => 'live0000001', 'title' => 'Race day live', 'live' => true];
+        $this->assertSame($shown, MobileHighlight::current());
+
+        // pushed out of the feed by replays, still live: each check confirms it
+        $this->fakeYouTube(self::feed([]), $live);
+        $this->travel(50)->minutes();
+        app(ChannelWatcher::class)->check($channel->fresh());
+        $this->travel(50)->minutes();
+        $this->assertSame($shown, MobileHighlight::current());
+
+        // deleted on YouTube (no answer for it): gone within the hour
+        $this->fakeYouTube(self::feed([]));
+        app(ChannelWatcher::class)->check($channel->fresh());
+        $this->travel(11)->minutes();
+        $this->assertNull(MobileHighlight::current());
+
+        $this->fakeYouTube(self::feed([]), $live);
+        app(ChannelWatcher::class)->check($channel->fresh());
+        $this->assertSame($shown, MobileHighlight::current());
+
+        $this->fakeYouTube(self::feed([]), ['live0000001' => ['liveStreamingDetails' => ['actualEndTime' => '2026-10-18T11:00:00Z']]]);
+        app(ChannelWatcher::class)->check($channel->fresh());
+        $this->assertNull(MobileHighlight::current());
+    }
+
+    public function test_the_schedule_checks_highlighted_channels_each_time_through_the_api_and_the_others_every_15_minutes(): void
+    {
+        Queue::fake();
+        $highlighted = $this->watchedChannel(['highlight_live' => true, 'checked_at' => now()->subMinutes(5)]);
+        $other = $this->watchedChannel(['channel_id' => 'UCzyxwvutsrqponmlkjihgfe', 'checked_at' => now()->subMinutes(5)]);
+        Http::fake([
+            'www.googleapis.com/youtube/v3/playlistItems*playlistId=UUSH*' => Http::response(['items' => []]),
+            'www.googleapis.com/youtube/v3/playlistItems*' => Http::response(['items' => [[
+                'snippet' => ['title' => 'Race day live', 'publishedAt' => '2026-10-18T10:00:00Z'],
+                'contentDetails' => ['videoId' => 'live0000001'],
+                'status' => ['privacyStatus' => 'public'],
+            ]]]),
+            'www.googleapis.com/youtube/v3/videos*' => Http::response(self::details(['live0000001' => ['snippet' => ['liveBroadcastContent' => 'live']]])),
+            'www.youtube.com/feeds/*' => Http::response(self::feed([])),
+        ]);
+
+        $this->artisan('youtube:check --due')->assertSuccessful();
+
+        $this->assertSame('live0000001', MobileHighlight::current()['youtube_id']);
+        Http::assertNotSent(fn (Request $request) => str_contains($request->url(), '/feeds/'));
+        $this->assertTrue($other->fresh()->checked_at->lt(now()->subMinutes(4)));
+
+        // ten minutes on, the other one's turn: through the free feed
+        $this->travel(10)->minutes();
+        $this->artisan('youtube:check --due')->assertSuccessful();
+        $this->assertTrue($other->fresh()->checked_at->gt(now()->subMinute()));
+        Http::assertSent(fn (Request $request) => str_contains($request->url(), '/feeds/') && str_contains($request->url(), $other->channel_id));
+
+        // without a key the API cannot be asked, so no extra checks
+        config(['services.youtube.key' => null]);
+        $checkedAt = $highlighted->fresh()->checked_at;
+        $this->travel(5)->minutes();
+        $this->artisan('youtube:check --due')->assertSuccessful();
+        $this->assertTrue($checkedAt->equalTo($highlighted->fresh()->checked_at));
+    }
+
+    public function test_only_playable_streams_of_the_chosen_channels_are_highlighted(): void
+    {
+        $channel = $this->watchedChannel(['highlight_live' => true]);
+        $video = $this->storedVideo('live0000001', ['kind' => 'live', 'embeddable' => true, 'title' => 'Race day']);
+        $this->assertSame('live0000001', MobileHighlight::current()['youtube_id']);
+
+        foreach ([[$channel, 'highlight_live', false], [$channel, 'is_active', false], [$video, 'embeddable', false], [$video, 'status', 'ignored']] as [$model, $field, $value]) {
+            $before = $model->getAttribute($field);
+            $model->forceFill([$field => $value])->save();
+            $this->assertNull(MobileHighlight::current(), $field);
+            $model->forceFill([$field => $before])->save();
+        }
+
+        // scheduled: only from its start time, without the badge until it is seen live
+        $video->forceFill(['kind' => 'upcoming', 'scheduled_at' => now()->addMinutes(5)])->save();
+        $this->assertNull(MobileHighlight::current());
+        $this->travel(6)->minutes();
+        $this->assertSame(['youtube_id' => 'live0000001', 'title' => 'Race day', 'live' => false], MobileHighlight::current());
+    }
+
+    public function test_a_live_stream_replaces_the_picked_video_unless_that_one_is_marked_live(): void
+    {
+        $this->watchedChannel(['highlight_live' => true]);
+        $video = $this->storedVideo('live0000001', ['kind' => 'live', 'embeddable' => true]);
+        $pick = fn (bool $live) => $this->alertsOn(['mobile.highlight' => json_encode([
+            'enabled' => true, 'live' => $live, 'youtube_url' => 'https://youtu.be/picked00001', 'title' => ['en' => 'Pick'],
+        ])]);
+
+        $pick(false);
+        $this->assertSame('live0000001', MobileHighlight::current()['youtube_id']);
+        $pick(true);
+        $this->assertSame('picked00001', MobileHighlight::current()['youtube_id']);
+
+        $pick(false);
+        $video->update(['kind' => 'stream']);
+        $this->assertSame('picked00001', MobileHighlight::current()['youtube_id']);
     }
 
     public function test_a_video_that_cannot_be_embedded_is_flagged(): void

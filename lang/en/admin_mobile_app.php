@@ -136,7 +136,7 @@ return [
     ],
 
     'highlight' => [
-        'help' => 'One YouTube video at the top of the app\'s Home, under the welcome block: a race stream or a replay. It plays inside the app. Outside its dates, Home does not show it.',
+        'help' => 'One YouTube video at the top of the app\'s Home, under the welcome block: a race stream or a replay. It plays inside the app. Outside its dates, Home does not show it. Live streams can also show by themselves: switch on "Live on the app\'s Home" for a channel in YouTube channels. They replace this video while they are live, unless it has the "Live" badge.',
         'enabled' => 'Show this video on Home',
         'youtube_url_help' => 'A stream already scheduled on YouTube can be added before it starts. The video\'s owner must allow it to play on other sites, so try it in the app once.',
         'title' => 'Title',

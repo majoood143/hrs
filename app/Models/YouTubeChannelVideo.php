@@ -57,6 +57,23 @@ class YouTubeChannelVideo extends Model
         return $query->where('status', self::STATUS_NEW);
     }
 
+    /**
+     * Playable on the app's Home now, from the channels that highlight their live streams: live, or
+     * past its start time and not yet seen as live (checks are 5 minutes apart, the player goes
+     * live by itself). Only while YouTube confirmed it within the hour (ChannelWatcher touches it),
+     * so a deleted stream or a stopped check does not stay "live". Ignoring it in the inbox hides it.
+     */
+    public function scopeOnAir(Builder $query): Builder
+    {
+        return $query
+            ->whereHas('channel', fn (Builder $q) => $q->active()->where('highlight_live', true))
+            ->where('embeddable', true)
+            ->where('status', '!=', self::STATUS_IGNORED)
+            ->where('updated_at', '>=', now()->subHour())
+            ->where(fn (Builder $q) => $q->where('kind', 'live')
+                ->orWhere(fn (Builder $q) => $q->where('kind', 'upcoming')->whereBetween('scheduled_at', [now()->subHour(), now()])));
+    }
+
     public function watchUrl(): string
     {
         return 'https://www.youtube.com/watch?v='.$this->youtube_id;

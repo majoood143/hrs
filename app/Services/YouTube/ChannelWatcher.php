@@ -17,8 +17,8 @@ use Throwable;
  * The first check of a channel only records what is already there (no alert and no auto-add for
  * its 15 latest videos). Shorts are kept as `skipped` on a channel that skips them, and a video
  * already in the library is marked `added` without an alert. Scheduled or live entries are
- * refreshed while they are still in the feed, so the inbox shows how they ended up; they are
- * alerted once only.
+ * refreshed until they end, even once newer uploads pushed them out of the feed, so the inbox
+ * shows how they ended up and the app's Home drops them; they are alerted once only.
  *
  * On a channel with `auto_add`, a new video also goes into the library by itself (published, or
  * hidden for an admin to publish). Not a scheduled or live one (added once it has ended), nor one
@@ -37,7 +37,7 @@ class ChannelWatcher
     public function check(YouTubeChannel $channel): array
     {
         try {
-            $entries = $this->client->feed($channel->channel_id);
+            $entries = $this->client->feed($channel->channel_id, fresh: $channel->highlight_live);
         } catch (YouTubeException $e) {
             $channel->forceFill(['last_error' => $e->stored(), 'last_error_at' => now()])->save();
 
@@ -51,7 +51,7 @@ class ChannelWatcher
             ->keyBy('youtube_id');
 
         $fresh = array_values(array_filter($entries, fn (array $entry) => ! $known->has($entry['youtube_id'])));
-        $stillLive = $known->filter(fn (YouTubeChannelVideo $v) => in_array($v->kind, ['upcoming', 'live'], true));
+        $stillLive = $channel->videos()->whereIn('kind', ['upcoming', 'live'])->get()->keyBy('youtube_id');
 
         $wanted = array_merge(
             array_column(array_filter($fresh, fn (array $entry) => ! ($entry['is_short'] && $channel->skip_shorts)), 'youtube_id'),
@@ -82,7 +82,8 @@ class ChannelWatcher
 
         foreach ($stillLive as $id => $video) {
             if (isset($details[$id])) {
-                $video->forceFill(array_filter($details[$id], fn ($value) => $value !== null))->save();
+                // touched even when unchanged: updated_at is when YouTube last confirmed it (YouTubeChannelVideo::scopeOnAir)
+                $video->forceFill(array_filter($details[$id], fn ($value) => $value !== null))->touch();
                 // a stream that has ended: alerted when it was found, so only added now
                 $added += (int) $this->autoAdd($channel, $video);
             }

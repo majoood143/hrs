@@ -59,6 +59,9 @@ class MobileAppAdminTest extends TestCase
             '2026_11_19_000001_add_install_id_to_content_reports',
             '2026_12_08_000001_add_phone_to_content_reports',
             '2026_09_15_100000_create_ad_zones_table',
+            '2026_10_18_000001_create_youtube_channel_tables', // the highlighted video reads the watched channels
+            '2026_10_23_000001_add_automation_to_youtube_channels',
+            '2026_12_18_000001_add_highlight_live_to_youtube_channels',
         ] as $migration) {
             (require database_path("migrations/{$migration}.php"))->up();
         }

@@ -18,6 +18,10 @@ trait PreparesMobileApiDirectory
         (require database_path('migrations/2026_11_01_000001_create_jockeys_table.php'))->up();
         (require database_path('migrations/2026_12_01_000001_create_trainers_table.php'))->up();
         (require database_path('migrations/2026_11_16_000001_create_stallions_table.php'))->up();
+        // Home's highlighted video reads the watched channels
+        (require database_path('migrations/2026_10_18_000001_create_youtube_channel_tables.php'))->up();
+        (require database_path('migrations/2026_10_23_000001_add_automation_to_youtube_channels.php'))->up();
+        (require database_path('migrations/2026_12_18_000001_add_highlight_live_to_youtube_channels.php'))->up();
 
         Schema::create('farriers', function (Blueprint $table) {
             $table->id();

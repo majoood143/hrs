@@ -27,19 +27,21 @@ class YouTubeChannel extends Model
 
     protected $table = 'youtube_channels';
 
-    protected $fillable = ['channel_id', 'handle', 'title', 'thumbnail_url', 'video_folder_id', 'skip_shorts', 'auto_add', 'notify', 'is_active'];
+    protected $fillable = ['channel_id', 'handle', 'title', 'thumbnail_url', 'video_folder_id', 'skip_shorts', 'auto_add', 'notify', 'highlight_live', 'is_active'];
 
     /** The table's defaults, so a channel just created behaves the same before it is reloaded. */
     protected $attributes = [
         'skip_shorts' => true,
         'auto_add' => self::AUTO_ADD_OFF,
         'notify' => true,
+        'highlight_live' => false,
         'is_active' => true,
     ];
 
     protected $casts = [
         'skip_shorts' => 'boolean',
         'notify' => 'boolean',
+        'highlight_live' => 'boolean',
         'is_active' => 'boolean',
         'checked_at' => 'datetime',
         'last_error_at' => 'datetime',

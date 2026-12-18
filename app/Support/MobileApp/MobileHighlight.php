@@ -3,13 +3,15 @@
 namespace App\Support\MobileApp;
 
 use App\Models\SiteSetting;
+use App\Models\YouTubeChannelVideo;
 use App\Support\YouTube;
 use Illuminate\Support\Carbon;
 
 /**
- * The YouTube video at the top of the app's Home, under the welcome block (admin → Mobile app →
- * Highlighted video): a replay, or a race stream. Stored in the `mobile.highlight` site setting,
- * dates in the app timezone (UTC). "Live" is the admin's word, not YouTube's: it is only a badge.
+ * The YouTube video at the top of the app's Home, under the welcome block: the one picked in admin →
+ * Mobile app → Highlighted video (a replay, or a race stream), or by itself whatever is live on the
+ * watched channels with `highlight_live`. The pick is stored in the `mobile.highlight` site setting,
+ * dates in the app timezone (UTC). Its "Live" is the admin's word, not YouTube's: only a badge.
  */
 final class MobileHighlight
 {
@@ -29,11 +31,37 @@ final class MobileHighlight
     }
 
     /**
-     * What Home shows now, or null (off, outside its dates, or no playable link).
+     * What Home shows now, or null: the admin's pick when marked live, else a channel's live stream,
+     * else the pick, so a replay left on does not hide a race.
      *
      * @return array{youtube_id: string, title: string, live: bool}|null
      */
     public static function current(): ?array
+    {
+        $picked = self::picked();
+
+        return ($picked['live'] ?? false) ? $picked : (self::onAir() ?? $picked);
+    }
+
+    /** @return array{youtube_id: string, title: string, live: bool}|null */
+    private static function onAir(): ?array
+    {
+        // live before about to start; then the first found, so a second stream does not replace the one being watched
+        $video = YouTubeChannelVideo::query()->onAir()->orderBy('kind')->orderBy('id')->first();
+
+        return $video === null ? null : [
+            'youtube_id' => $video->youtube_id,
+            'title' => $video->title,
+            'live' => $video->kind === 'live',
+        ];
+    }
+
+    /**
+     * The admin's pick, or null (off, outside its dates, or no playable link).
+     *
+     * @return array{youtube_id: string, title: string, live: bool}|null
+     */
+    private static function picked(): ?array
     {
         $settings = self::settings();
         $youtubeId = YouTube::videoId($settings['youtube_url']);

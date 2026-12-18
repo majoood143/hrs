@@ -31,6 +31,8 @@ return [
         'auto_add_helper' => 'Not on the first check, nor for live streams until they have ended. Videos the channel does not allow on other sites stay in the inbox. Without a YouTube API key a video is always added hidden, since it is not known whether it can play here.',
         'notify' => 'WhatsApp alert',
         'notify_helper' => 'Send the admins a WhatsApp alert for this channel\'s new videos (also needs the alert switched on in General Settings → WhatsApp).',
+        'highlight_live' => 'Live on the app\'s Home',
+        'highlight_live_helper' => 'While this channel is live, the stream shows by itself on the app\'s Home, under the welcome block, with YouTube\'s title. The channel is checked every 5 minutes, so it can appear or go a little late. Every live stream of the channel shows, not only races: ignore one in the YouTube inbox to hide it. Needs the YouTube API key.',
         'is_active' => 'Watching',
         'checked_at' => 'Last checked',
         'never_checked' => 'Not checked yet',

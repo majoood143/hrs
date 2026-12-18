@@ -68,12 +68,21 @@ class YouTubeClient
     }
 
     /**
-     * The channel's latest uploads, newest first.
+     * The channel's latest uploads, newest first. The public feed may be up to 15 minutes old;
+     * `$fresh` asks the Data API first (2 quota units) and falls back to the feed.
      *
      * @return list<array{youtube_id: string, title: string, description: ?string, thumbnail_url: ?string, published_at: ?Carbon, is_short: bool}>
      */
-    public function feed(string $channelId): array
+    public function feed(string $channelId, bool $fresh = false): array
     {
+        if ($fresh && $this->hasKey()) {
+            try {
+                return $this->uploads($channelId);
+            } catch (YouTubeException) {
+                // out of quota, say: the feed still works
+            }
+        }
+
         try {
             $feed = $this->feedXml($channelId);
         } catch (YouTubeException $e) {
