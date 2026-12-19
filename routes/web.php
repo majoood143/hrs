@@ -28,6 +28,7 @@ use App\Http\Controllers\Site\RacingController;
 use App\Http\Controllers\Site\RacingHandicapController;
 use App\Http\Controllers\Site\RacingPdfController;
 use App\Http\Controllers\Site\RacingRaceController;
+use App\Http\Controllers\Site\RacingStatisticsController;
 use App\Http\Controllers\Site\RacingWidgetController;
 use App\Http\Controllers\Site\ShopController;
 use App\Http\Controllers\Site\SilksController;
@@ -149,6 +150,7 @@ Route::get('/silks/image', [SilksController::class, 'image'])->middleware('throt
 Route::post('/silks/pdf', [SilksController::class, 'pdf'])->middleware('throttle:20,1')->name('silks.pdf');
 Route::get('/racing/calendar/{date}', [RacingCalendarController::class, 'day'])->where('date', '\d{4}-\d{2}-\d{2}')->middleware('throttle:120,1')->name('racing.calendar.day');
 Route::get('/racing/handicap-ratings', [RacingHandicapController::class, 'index'])->middleware('throttle:120,1')->name('racing.handicap');
+Route::get('/racing/statistics', [RacingStatisticsController::class, 'index'])->middleware('throttle:120,1')->name('racing.statistics');
 Route::get('/racing/{entity}/{id}/pdf', [RacingPdfController::class, 'profile'])
     ->whereIn('entity', ['horse', 'owner', 'jockey', 'trainer'])
     ->whereNumber('id')

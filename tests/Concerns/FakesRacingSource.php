@@ -41,9 +41,9 @@ trait FakesRacingSource
             $path = parse_url($request->url(), PHP_URL_PATH);
             $ar = ($q['lang'] ?? 'en') === 'ar';
 
-            // the Statistics page's lists (all seasons), behind the Arabic name search
-            if (preg_match('#^/components/(jockey|owner|trainer)\.cfc$#', $path, $m)) {
-                return Http::response($this->fixture("stats_{$m[1]}_".($ar ? 'ar' : 'en').'.json'));
+            // the Statistics page's lists (whatever the season and breed)
+            if (preg_match('#^/components/(Horse|jockey|owner|trainer)\.cfc$#', $path, $m)) {
+                return Http::response($this->fixture('stats_'.strtolower($m[1]).'_'.($ar ? 'ar' : 'en').'.json'));
             }
 
             if ($path === '/components/race.cfc') {

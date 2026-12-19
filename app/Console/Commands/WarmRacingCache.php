@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Services\Racing\RacingClient;
+use App\Services\Racing\RacingStatistics;
 use App\Services\Racing\RacingUnavailableException;
 use Illuminate\Console\Command;
 
@@ -12,7 +13,7 @@ class WarmRacingCache extends Command
 
     protected $description = 'Refresh the racing lists (handicap ratings, and the statistics behind the Arabic name search) so visitors never wait for a cold cache';
 
-    public function handle(RacingClient $racing): int
+    public function handle(RacingClient $racing, RacingStatistics $statistics): int
     {
         $failed = false;
 
@@ -49,6 +50,22 @@ class WarmRacingCache extends Command
                     $this->error("Statistics, {$entity}s ({$locale}): {$e->getMessage()}");
                     $failed = true;
                 }
+            }
+
+            // the Statistics page as it opens, and its one slow list (the horses of every season)
+            try {
+                $season = $statistics->currentSeason($locale);
+
+                foreach (RacingStatistics::ENTITIES as $entity) {
+                    $racing->refreshStatistics($entity, $season, RacingStatistics::BREEDS['all'], $locale);
+                }
+
+                $racing->refreshStatistics('horse', '', RacingStatistics::BREEDS['all'], $locale);
+
+                $this->info("Season statistics {$season} ({$locale}): cached.");
+            } catch (RacingUnavailableException $e) {
+                $this->error("Season statistics ({$locale}): {$e->getMessage()}");
+                $failed = true;
             }
         }
 

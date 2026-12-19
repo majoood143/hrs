@@ -366,6 +366,51 @@ class RacingClient
         return count($people);
     }
 
+    /**
+     * A Statistics list, best prize money first: one season ('25/26', from seasons()) or every season ('').
+     * ~1.5 s a call, ~8 s for the horses of every season; a season that is over is cached for a day.
+     *
+     * @param  'horse'|'owner'|'jockey'|'trainer'  $entity
+     * @param  'TB,PA'|'TB'|'PA'  $breed
+     * @return list<array{id: int, name: string, rank: int, wins: int, places: list<int>, runs: int, prize_money: float}>
+     *
+     * @throws RacingUnavailableException
+     */
+    public function statistics(string $entity, string $season, string $breed, string $locale): array
+    {
+        return Cache::remember(
+            $this->statisticsKey($entity, $season, $breed, $locale),
+            $this->statisticsTtl($season),
+            fn () => $this->fetchStatistics($entity, $season, $breed, $locale),
+        );
+    }
+
+    /**
+     * Re-fetch a Statistics list and swap it into the cache, for `racing:warm`.
+     *
+     * @throws RacingUnavailableException
+     */
+    public function refreshStatistics(string $entity, string $season, string $breed, string $locale): int
+    {
+        $rows = $this->fetchStatistics($entity, $season, $breed, $locale);
+
+        Cache::put($this->statisticsKey($entity, $season, $breed, $locale), $rows, $this->statisticsTtl($season));
+
+        return count($rows);
+    }
+
+    private function statisticsKey(string $entity, string $season, string $breed, string $locale): string
+    {
+        return sprintf('racing:statistics:%s:%s:%s:%s', $entity, $season ?: 'all', $breed, $this->lang($locale));
+    }
+
+    private function statisticsTtl(string $season): int
+    {
+        $over = $season !== '' && self::seasonRange($season)['to'] < date('Y-m-d');
+
+        return (int) config($over ? 'racing.past_day_ttl' : 'racing.handicap_ttl');
+    }
+
     private function peopleKey(string $entity, string $locale): string
     {
         return sprintf('racing:people:%s:%s', $entity, $this->lang($locale));
@@ -374,11 +419,19 @@ class RacingClient
     /** @throws RacingUnavailableException */
     private function fetchPeople(string $entity, string $locale): array
     {
-        return $this->statsParser->parse($this->get("/components/{$entity}.cfc", [
+        return $this->fetchStatistics($entity, '', 'TB,PA', $locale);
+    }
+
+    /** @throws RacingUnavailableException */
+    private function fetchStatistics(string $entity, string $season, string $breed, string $locale): array
+    {
+        $component = $entity === 'horse' ? 'Horse' : $entity; // the source's own spelling
+
+        return $this->statsParser->parse($this->get("/components/{$component}.cfc", [
             'method' => 'get'.ucfirst($entity).'Stats',
             'jqgrid' => 'true',
-            'breed' => 'TB,PA',
-            'season' => '', // every season
+            'breed' => $breed,
+            'season' => $season,
             'rows' => 10000,
             'page' => 1,
         ], $locale, config('racing.handicap_timeout')));

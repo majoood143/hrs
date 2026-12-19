@@ -9,6 +9,7 @@
         'card' => route('racing.meeting', array_filter(['page' => 'card', 'race' => $carry])),
         'form-guide' => route('racing.meeting', array_filter(['page' => 'form-guide', 'race' => $carry])),
         'handicap' => route('racing.handicap'),
+        'statistics' => route('racing.statistics'),
         'calendar' => route('racing.calendar'),
     ];
 @endphp

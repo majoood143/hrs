@@ -58,6 +58,7 @@ return [
         'card' => 'Race Card',
         'form-guide' => 'Form Guide',
         'handicap' => 'Handicap Ratings',
+        'statistics' => 'Statistics',
         'calendar' => 'Calendar',
     ],
 
@@ -67,6 +68,7 @@ return [
         'card' => ['title' => 'Race Card', 'unavailable' => 'The race card is not available for this race yet.'],
         'form-guide' => ['title' => 'Form Guide', 'unavailable' => 'The form guide is not available for this race yet.'],
         'handicap' => ['title' => 'Handicap Ratings', 'subtitle' => 'Current ratings for every horse, with the latest change.'],
+        'statistics' => ['title' => 'Season Statistics', 'subtitle' => 'The leading horses, jockeys, trainers and owners of each season.'],
     ],
 
     'race_n' => 'Race :n',
@@ -111,6 +113,27 @@ return [
         'up' => 'rating went up',
         'down' => 'rating went down',
         'nor' => 'Not officially rated',
+    ],
+
+    'statistics' => [
+        'name' => 'Name',
+        'name_placeholder' => 'Name in English or Arabic',
+        'all_seasons' => 'All seasons',
+        'sorts' => ['prize' => 'Prize money', 'wins' => 'Wins', 'win_rate' => 'Win rate', 'prize_per_run' => 'Prize per run'],
+        'columns' => ['rank' => 'Rank', 'runs' => 'Runs'],
+        'places' => [2 => '2nd', 3 => '3rd', 4 => '4th', 5 => '5th'],
+        'totals' => ['wins' => 'Wins', 'runs' => 'Runs', 'prize' => 'Prize money'],
+        'min_runs' => 'Ranks those with at least :count runs; the others come last, without a rank.',
+        'highlights_title' => 'Season highlights',
+        // the app shows these too (meta.highlights)
+        'highlights' => [
+            'unbeaten' => ['title' => 'Unbeaten', 'text' => 'Won all :runs runs'],
+            'consistent' => ['title' => 'Most consistent', 'text' => 'In the first three in :percent% of :runs runs'],
+            'waiting' => ['title' => 'Waiting for a win', 'text' => ':seconds second places and no win'],
+            'busiest' => ['title' => 'Busiest', 'text' => ':runs runs'],
+            'milestone' => ['title' => 'Close to a milestone', 'text' => ':wins wins since 2011, :left away from :goal'],
+        ],
+        'empty' => 'Try another name, season or breed.',
     ],
 
     'calendar' => [

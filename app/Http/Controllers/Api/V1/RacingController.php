@@ -3,15 +3,18 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\V1\MoneyResource;
 use App\Http\Resources\V1\Racing\RacingHandicapHorseResource;
 use App\Http\Resources\V1\Racing\RacingMeetingResource;
 use App\Http\Resources\V1\Racing\RacingProfileResource;
 use App\Http\Resources\V1\Racing\RacingRaceDayResource;
 use App\Http\Resources\V1\Racing\RacingSearchGroupResource;
+use App\Http\Resources\V1\Racing\RacingStatisticsRowResource;
 use App\Services\Racing\ArabicNameSearch;
 use App\Services\Racing\HandicapRatings;
 use App\Services\Racing\RacingClient;
 use App\Services\Racing\RacingSearchType;
+use App\Services\Racing\RacingStatistics;
 use App\Services\Racing\RacingUnavailableException;
 use Closure;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -248,6 +251,78 @@ class RacingController extends Controller
             $page,
             ['path' => $request->url(), 'query' => $request->except('page')],
         ));
+    }
+
+    /**
+     * Season statistics
+     *
+     * Horses (default), jockeys, trainers or owners ranked by `sort`: prize (money won, default), wins,
+     * win_rate or prize_per_run (for these two `rank` is null under `meta.min_runs` runs, those come last). `season` is one of
+     * `meta.seasons` or `all`; anything else gives the current season. `q` is part of the name, in any
+     * language; ranks stay those of the whole list. 50 per page.
+     *
+     * @unauthenticated
+     */
+    public function statistics(Request $request, RacingStatistics $statistics): AnonymousResourceCollection
+    {
+        $validated = $request->validate([
+            'entity' => ['nullable', Rule::in(RacingStatistics::ENTITIES)],
+            'season' => ['nullable', 'string'],
+            'breed' => ['nullable', Rule::in(array_keys(RacingStatistics::BREEDS))],
+            'sort' => ['nullable', Rule::in(RacingStatistics::SORTS)],
+            'q' => ['nullable', 'string', 'max:'.config('racing.max_query_length')],
+            'page' => ['nullable', 'integer', 'min:1'],
+        ]);
+
+        $entity = $validated['entity'] ?? 'horse';
+        $breed = $validated['breed'] ?? 'all';
+        $sort = $validated['sort'] ?? 'prize';
+
+        $table = $this->available(fn () => $statistics->table(
+            $entity, $validated['season'] ?? null, $breed, $sort, trim((string) ($validated['q'] ?? '')), app()->getLocale(),
+        ));
+
+        $perPage = config('racing.handicap_per_page');
+        $page = (int) ($validated['page'] ?? 1);
+
+        return RacingStatisticsRowResource::collection(new LengthAwarePaginator(
+            array_slice($table['rows'], ($page - 1) * $perPage, $perPage),
+            count($table['rows']),
+            $perPage,
+            $page,
+            ['path' => $request->url(), 'query' => $request->except('page')],
+        ))->additional(['meta' => [
+            'season' => $table['season'],
+            /** @var list<string> */
+            'seasons' => $table['seasons'],
+            'totals' => ['prize_money' => new MoneyResource($table['totals']['prize_money'])] + $table['totals'],
+            /** @var list<array{key: 'unbeaten'|'consistent'|'waiting'|'busiest'|'milestone', title: string, text: string, id: int, name: string}> */
+            'highlights' => $table['highlights'],
+            'min_runs' => RacingStatistics::minRuns($entity),
+            'web_url' => route('racing.statistics', ['entity' => $entity, 'season' => $table['season'], 'breed' => $breed, 'sort' => $sort]),
+        ]]);
+    }
+
+    /**
+     * Season leaders
+     *
+     * The current season's number one by prize money: horse, jockey, trainer and owner.
+     *
+     * @unauthenticated
+     */
+    public function leaders(RacingStatistics $statistics): JsonResponse
+    {
+        $result = $this->available(fn () => $statistics->leaders(app()->getLocale()));
+
+        return response()->json(['data' => [
+            'season' => $result['season'],
+            /** @var list<array{entity: 'horse'|'jockey'|'trainer'|'owner', row: RacingStatisticsRowResource}> */
+            'leaders' => array_map(
+                fn (string $entity, array $row) => ['entity' => $entity, 'row' => new RacingStatisticsRowResource($row)],
+                array_keys($result['leaders']),
+                array_values($result['leaders']),
+            ),
+        ]]);
     }
 
     /**
