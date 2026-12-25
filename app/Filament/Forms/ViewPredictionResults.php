@@ -2,10 +2,14 @@
 
 namespace App\Filament\Forms;
 
+use App\Filament\Support\TranslatableInput;
 use App\Services\Forms\PredictionResults;
+use App\Services\Forms\PredictionResultsPdf;
 use App\Services\Forms\RacePredictions;
 use App\Services\Racing\RacingUnavailableException;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\Concerns\InteractsWithRecord;
 use Filament\Resources\Pages\Page;
@@ -19,6 +23,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 use Packstub\FormBuilder\FormBuilderPlugin;
 use Packstub\FormBuilder\Models\Form;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * The entries of a race prediction form ranked by points (Services\Forms\PredictionResults). Registered
@@ -107,6 +112,27 @@ class ViewPredictionResults extends Page implements HasTable
                     $this->flushCachedTableRecords();
                     Notification::make()->title(__('admin_race_predictions.results.refreshed'))->success()->send();
                 }),
+            Action::make('downloadPdf')
+                ->label(__('admin_race_predictions.results.pdf.action'))
+                ->icon('heroicon-o-document-arrow-down')
+                ->color('gray')
+                ->modalDescription(__('admin_race_predictions.results.pdf.description'))
+                ->modalSubmitActionLabel(__('admin_race_predictions.results.pdf.submit'))
+                ->schema([
+                    Select::make('language')
+                        ->label(__('admin_race_predictions.results.pdf.language'))
+                        ->options(array_map(fn (array $meta): string => $meta['name'], TranslatableInput::locales()))
+                        ->default(app()->getLocale())
+                        ->selectablePlaceholder(false)
+                        ->native(false)
+                        ->required(),
+                    Toggle::make('full_numbers')
+                        ->label(__('admin_race_predictions.results.pdf.full_numbers'))
+                        ->helperText(__('admin_race_predictions.results.pdf.full_numbers_hint'))
+                        ->default(false),
+                ])
+                ->action(fn (array $data): StreamedResponse => app(PredictionResultsPdf::class)
+                    ->download($this->predictionForm(), (string) $data['language'], (bool) $data['full_numbers'])),
         ];
     }
 

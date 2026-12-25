@@ -50,9 +50,13 @@ and the editor like Insights. It shows how many races are finished, then rank, n
 and the total. Name and mobile come from the `name` and `mobile` fields, else the form's first text and first
 phone field. All text is in English and Arabic, and the table works right to left.
 
+**PDF** (added 2026-12-25, after the first build). "Download PDF" beside "Refresh results": the whole ranking in English
+or Arabic, from the saved results. Mobile numbers show only the first digit and the last two unless "Show full mobile
+numbers" is ticked (off by default). It stops at 1,000 entries and says so, like the site's other PDFs.
+
 ## Not included
 
-- A public ranking, WhatsApp messages to winners, prizes, export, a season ranking across forms.
+- A public ranking, WhatsApp messages to winners, prizes, a season ranking across forms.
 - Editing a result or the points by hand.
 - Refusing late entries per race. Forms made from a race day already close when the first race starts; if an
   admin moves the closing time later, entries sent after a race has run still score for it.

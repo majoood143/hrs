@@ -6,6 +6,7 @@ use App\Filament\Forms\ViewFormInsights;
 use App\Filament\Forms\ViewPredictionResults;
 use App\Models\RaceResult;
 use App\Services\Forms\PredictionResults;
+use App\Services\Forms\PredictionResultsPdf;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Carbon;
@@ -190,6 +191,36 @@ class PredictionResultsTest extends TestCase
 
         $this->allowed = false;
         Livewire::test(ViewPredictionResults::class, ['record' => $form->getRouteKey()])->assertForbidden();
+    }
+
+    public function test_the_pdf_hides_mobile_numbers_unless_asked_for_in_full(): void
+    {
+        $form = $this->predictionForm(['race_1' => 1, 'race_2' => 2]);
+        $this->saved(1, [11 => 1]);
+        $entry = $this->entry($form, 'Ali', ['race_1' => '11', 'race_2' => '11']);
+        $entry->update(['data' => ['mobile' => '+968 9123 4567'] + $entry->data]);
+        $pdf = app(PredictionResultsPdf::class);
+
+        $document = $pdf->document($form, fullNumbers: false);
+        $this->assertSame([['1', 'Ali', '9•••••67', '5', '–', '5']], $document->rows());
+        $this->assertCount(6, $document->headings);
+        $this->assertSame('1 of 2', $document->facts[__('admin_race_predictions.results.pdf.finished')]);
+        $this->assertSame('+968 9123 4567', $pdf->document($form, fullNumbers: true)->rows()[0][2]);
+
+        $this->assertSame(['9•••••67', '9•••••67', '•••••', ''], array_map(PredictionResultsPdf::mask(...), ['91234567', '٩١٢٣٤٥٦٧', '123', '']));
+    }
+
+    public function test_the_page_downloads_the_pdf_in_the_language_picked(): void
+    {
+        $form = $this->predictionForm(['race_1' => 1]);
+        $this->entry($form, 'Ali', ['race_1' => '11']);
+
+        foreach (['en', 'ar'] as $locale) {
+            Livewire::test(ViewPredictionResults::class, ['record' => $form->getRouteKey()])
+                ->callAction('downloadPdf', ['language' => $locale, 'full_numbers' => false])
+                ->assertHasNoActionErrors()
+                ->assertFileDownloaded("predictions-results-2026-10-17-{$locale}.pdf");
+        }
     }
 
     private function results(): PredictionResults

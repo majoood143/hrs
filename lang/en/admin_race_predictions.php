@@ -53,5 +53,18 @@ return [
         'empty' => 'No entries yet',
         'refresh' => 'Refresh results',
         'refreshed' => 'Results read again',
+        'pdf' => [
+            'action' => 'Download PDF',
+            'description' => 'Every entry in ranking order, with the results saved so far.',
+            'submit' => 'Download',
+            'language' => 'Language',
+            'full_numbers' => 'Show full mobile numbers',
+            'full_numbers_hint' => 'Off: only the first digit and the last two show, so the file is safer to share.',
+            'finished' => 'Races with a result',
+            'finished_of' => ':done of :total',
+            'entries' => 'Entries',
+            'showing' => 'the first :shown of :total',
+            'points' => 'Points',
+        ],
     ],
 ];
