@@ -55,6 +55,9 @@ Schedule::command('racing:warm', ['--declared'])->everyTenMinutes()->withoutOver
 // Race prediction forms still open follow the race card (declarations, scratched horses) until they close.
 Schedule::command('forms:reload-race-runners')->hourly()->withoutOverlapping();
 
+// The official results of the races in prediction forms, each saved once: they rank the entries.
+Schedule::command('forms:race-results')->everyTenMinutes()->withoutOverlapping();
+
 // Race results to the admins by WhatsApp (admin → Race results), each race once it is published.
 Schedule::command('racing:result-alerts')->everyTenMinutes()->withoutOverlapping();
 

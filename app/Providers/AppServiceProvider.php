@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Filament\Forms\RacePredictionActions;
 use App\Filament\Forms\SubmissionPdfActions;
 use App\Filament\Forms\ViewFormInsights;
+use App\Filament\Forms\ViewPredictionResults;
 use App\Filament\RichEditor\TextDirectionPlugin;
 use App\Filament\Support\FieldPlaceholders;
 use App\Filament\Support\FormPaymentTab;
@@ -78,6 +79,8 @@ class AppServiceProvider extends ServiceProvider
         // Each form's Insights page (charts of its submissions). Registered here, not in boot(): Filament
         // loads its panel routes while the package providers boot, which is before this provider's boot().
         FormBuilder::registerResourcePage('insights', ViewFormInsights::class, '/{record}/insights');
+        // the entries of a race prediction form, ranked by the official results
+        FormBuilder::registerResourcePage('prediction-results', ViewPredictionResults::class, '/{record}/prediction-results');
 
         // after signing in or registering, stay in that panel (a remembered /admin page sent new stable owners there)
         $this->app->bind(LoginResponse::class, PanelHomeResponse::class);
@@ -230,6 +233,12 @@ class AppServiceProvider extends ServiceProvider
         // Race prediction forms: start one from a race day, reload the runners of one.
         FormBuilder::registerCreateAction(fn () => RacePredictionActions::create());
         FormBuilder::registerRecordAction(fn () => RacePredictionActions::reload());
+        FormBuilder::registerRecordAction(fn () => Action::make('predictionResults')
+            ->label(__('admin_race_predictions.results.action'))
+            ->icon('heroicon-o-trophy')
+            ->color('gray')
+            ->url(fn (FormBuilderForm $record): string => ViewPredictionResults::getUrl(['record' => $record]))
+            ->visible(fn (FormBuilderForm $record): bool => ViewPredictionResults::canAccess(['record' => $record])));
 
         // "PDF" (per language) in each form's submissions menus: all as filtered, the selected ones, one.
         FormBuilder::registerSubmissionActions(SubmissionPdfActions::for(...));

@@ -41,4 +41,17 @@ return [
         'done' => '{1} One race updated from the race card.|[2,*] :count races updated from the race card.',
         'unchanged' => 'The runners are already up to date.',
     ],
+
+    'results' => [
+        'action' => "Predictors' results",
+        'title' => "Predictors' results: :form",
+        'finished' => ':done of :total races have a result.',
+        'points_rule' => 'Points by the finishing place of the picked horse: 1st 5, 2nd 4, 3rd 3, 4th 2, 5th 1. When level, more winners picked comes first, then the earlier entry.',
+        'rank' => '#',
+        'total' => 'Total',
+        'search' => 'Search by name or mobile',
+        'empty' => 'No entries yet',
+        'refresh' => 'Refresh results',
+        'refreshed' => 'Results read again',
+    ],
 ];
